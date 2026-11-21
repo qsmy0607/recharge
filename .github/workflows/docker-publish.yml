@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: recharge-docker-publish
@@ -20,7 +20,14 @@ jobs:
 
       - name: Generate Beijing-time version
         id: version
-        run: printf 'tag=%s\n' "$(TZ=Asia/Shanghai date +%Y%m%d%H%M)" >> "$GITHUB_OUTPUT"
+        run: |
+          tag=$(TZ=Asia/Shanghai date +%Y%m%d%H%M)
+          existing=$(git ls-remote --refs origin "refs/tags/$tag")
+          if [ -n "$existing" ]; then
+            echo "::error::Git tag $tag already exists. Run again in the next minute."
+            exit 1
+          fi
+          printf 'tag=%s\n' "$tag" >> "$GITHUB_OUTPUT"
 
       - uses: docker/setup-buildx-action@v3
 
@@ -40,3 +47,10 @@ jobs:
             ${{ env.IMAGE }}:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      - name: Tag the published source commit
+        env:
+          VERSION_TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          git tag "$VERSION_TAG" "$GITHUB_SHA"
+          git push origin "refs/tags/$VERSION_TAG"
