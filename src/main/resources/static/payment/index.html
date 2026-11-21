@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>在线购买 · 自助充值</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(ellipse at top left,#f1edff,#edf1f7 65%);color:#29374e;font:14px/1.75 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:860px;margin:5vh auto;padding:32px;background:#ffffffed;border:1px solid #fff;border-radius:28px;box-shadow:0 22px 70px #59668018}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mark{display:flex;align-items:center;gap:10px;color:#1f2937;font-weight:700}
+.brand-icon{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#9281ff,#5841ed);color:#fff;font:700 22px system-ui}
+a{color:#7585a0;text-decoration:none}
+h1{font-size:27px;margin:22px 0 3px}
+h2{font-size:15px;margin:24px 0 12px}
+p{color:#8190a7;font-size:13px}
+button,.button{font:600 13px system-ui;cursor:pointer;border:0;border-radius:13px;padding:13px 23px;background:linear-gradient(115deg,#795aff,#3886f6);color:#fff;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+button:disabled{opacity:.45;cursor:default}
+.secondary{color:#7565d5;background:#efecfc}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.plan{display:flex;flex-direction:column;align-items:flex-start;gap:9px;border:1px solid #e0e5f1;border-radius:18px;padding:20px 16px;background:#fafbff;color:#42516a;cursor:pointer;text-align:left;width:100%}
+.plan[aria-checked=true]{border-color:#7a64f2;box-shadow:0 0 0 2px #7963f214;background:#f6f3ff}
+.plan b{font-size:15px}.plan strong{font-size:22px;color:#7661e4}
+.plan small{font-weight:400;color:#8b98ac;font-size:11px}
+.methods{display:flex;gap:12px;flex-wrap:wrap}
+.method{background:#fff;border:1px solid #dfe4f1;color:#71829c;min-width:140px;gap:9px;cursor:pointer}
+.method[aria-checked=true]{color:#5d58ce;border-color:#8a75ee;background:#f5f1ff}
+.method-icon{display:grid;place-items:center;width:23px;height:23px;border-radius:7px;background:#e9f6f0;color:#18a16b;font-size:12px}
+.alipay-icon{background:#e8f4ff;color:#1698de}
+.checkout-actions{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:26px;border-top:1px solid #edf0f8;padding-top:20px}
+.total{color:#7a8ba4;font-size:12px}.total strong{font-size:24px;color:#6958d9;margin-left:10px}
+.info{border:1px solid #e2e7f3;background:#f8faff;border-radius:16px;padding:17px;margin-top:20px}
+.info div{display:flex;justify-content:space-between;gap:15px;font-size:12px;margin:7px 0}
+.info span{color:#8a99b0}.info strong{overflow-wrap:anywhere;text-align:right}
+.status-box{padding:14px 17px;border-radius:13px;margin-top:15px;font-size:13px}
+.status-wait{background:#fff9ec;border:1px solid #fce5b0;color:#9a6600}
+.status-paid{background:#eaf8f2;border:1px solid #bee8da;color:#078569}
+.status-ready{background:#eaf3ff;border:1px solid #b8d9f7;color:#1465b8}
+.error{background:#fff3f2;border:1px solid #fcc;color:#b56a68;padding:13px 16px;border-radius:13px;font-size:13px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:17px}
+#cardCode{font:13px/1.8 ui-monospace,monospace;overflow-wrap:anywhere;padding:10px 0}
+dialog{border:1px solid #eef0f6;border-radius:25px;background:white;color:#34435a;box-shadow:0 25px 80px #29395535;max-width:calc(100vw - 32px);padding:28px;width:400px}
+dialog::backdrop{background:#18213b65;backdrop-filter:blur(3px)}
+dialog h2{margin:0;font-size:18px}
+.modal-top{display:flex;align-items:center;justify-content:space-between;gap:15px}
+.close{width:32px;height:32px;padding:0;border:0;background:transparent;color:#99a2b0;font-size:25px;cursor:pointer;flex:none}
+.qr-body{text-align:center}
+.qr-box{display:grid;place-items:center;min-height:240px;margin:14px auto 8px;max-width:260px}
+.qr-box svg{display:block;width:100%;height:auto;background:white}
+.qr-amount{font-size:19px;font-weight:700;color:#e08b37;margin:8px 0}
+.qr-caption{font-size:12px;color:#91a0b4;margin:6px 0}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+#msgArea{min-height:16px;margin-top:14px;font-size:12px;color:#8b99ae}
+@media(max-width:680px){main{margin:14px;padding:22px}h1{font-size:23px}.plans{grid-template-columns:repeat(2,minmax(0,1fr))}.methods{flex-wrap:wrap}.method{flex:1;min-width:120px}.checkout-actions{flex-wrap:wrap}dialog{padding:22px}}
+.purchase-steps{display:flex;gap:12px;margin:24px 0;color:#8391ad;font-size:12px}.purchase-steps span{background:#f4f5fc;padding:6px 10px;border-radius:8px}.plans{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.plan{min-height:160px;padding:24px 18px;gap:10px}.plan strong{font-size:25px}.plan small{font-size:12px}.plan[aria-checked=true]{border-color:#8460ff;background:#f6f2ff;box-shadow:0 0 0 3px #8c6aff0a}.method{min-width:150px;height:52px}.checkout-actions{margin-top:26px}.total strong{font-size:27px}#payBtn{min-width:130px}.plan:disabled{opacity:.6}main{max-width:920px;padding:32px}.method-icon{flex:none}@media(max-width:680px){main{padding:24px}.plans{grid-template-columns:1fr}.plan{min-height:130px}.purchase-steps{gap:7px;font-size:11px}.total strong{font-size:24px}}body{min-height:100vh}#plansBox[aria-busy=true]{min-height:160px;display:flex;align-items:center;justify-content:center;color:#7385a3;font-size:14px}#receiptEmail{width:100%;height:48px;padding:12px 16px;border:1px solid #dce3f2;border-radius:13px;background:#fbfcff;color:#26374e;font:15px system-ui}#receiptEmail:focus{outline:3px solid #e9e4ff;border-color:#8a74f5}.plan-warranty{white-space:pre-wrap;font-size:12px;line-height:1.8;color:#596b88;border-top:1px solid #e3e6f3;padding-top:10px;overflow-wrap:anywhere}</style>
+</head>
+<body>
+<main>
+  <header>
+    <b class="mark"><span class="brand-icon">ϟ</span>自助充值</b>
+    <a href="../">← 返回充值页</a>
+  </header>
+  <h1>在线购买并充值</h1>
+  <p>付款成功后自动发回平台卡密，再到充值页填写 Session 并核对邮箱。</p>
+
+  <div class="purchase-steps"><span>1 选择套餐</span><span>2 扫码支付</span><span>3 返回充值</span></div><section id="chooseSection">
+    <h2>选择套餐</h2>
+    <div id="plansBox" class="plans" role="radiogroup" aria-label="充值套餐"></div>
+    <h2>接收订单的邮箱</h2><input id="receiptEmail" type="email" autocomplete="email" maxlength="254" required placeholder="请输入邮箱，用于接收订单与平台卡密"><p>此邮箱仅用于接收购买信息，不代表实际充值账号。</p>
+    <h2>支付方式</h2>
+    <div class="methods" role="radiogroup" aria-label="支付方式">
+      <button type="button" class="method" data-method="alipay" role="radio" aria-checked="true">
+        <span class="method-icon alipay-icon">支</span>支付宝
+      </button>
+    </div>
+    <div class="checkout-actions">
+      <span class="total">实付金额<strong id="totalPrice">—</strong></span>
+      <button id="payBtn" type="button" disabled>立即支付 →</button>
+    </div>
+  </section>
+
+  <section id="orderSection" hidden>
+    <div class="info">
+      <div><span>订单号</span><strong id="orderNo"></strong></div>
+      <div><span>套餐</span><strong id="orderName"></strong></div>
+      <div><span>实付</span><strong id="orderPrice"></strong></div>
+    </div>
+    <div id="statusBox" class="status-box status-wait" role="status" aria-live="polite">等待支付…</div>
+    <div class="actions">
+      <button id="checkoutBtn" type="button" hidden>继续支付 →</button>
+      <button id="refreshBtn" class="secondary" type="button">刷新结果</button>
+    </div>
+    <div id="readySection" hidden>
+      <h2>你的充值卡密</h2>
+      <div class="info"><div id="cardCode" role="region" aria-label="充值卡密"></div></div>
+      <div class="actions">
+        <a id="fillBtn" class="button" href="../">返回充值页并填入 →</a>
+        <button id="copyBtn" class="secondary" type="button">复制卡密</button>
+      </div>
+      <p><small>请妥善保管此卡密，到充值页粘贴后完成验证即可充值。</small></p>
+    </div>
+  </section>
+
+  <div id="msgArea" role="status" aria-live="polite"></div>
+</main>
+
+<dialog id="qrDialog" aria-labelledby="qrTitle">
+  <div class="modal-top">
+    <h2 id="qrTitle">扫码支付</h2>
+    <button class="close" id="closeQr" aria-label="关闭弹窗">×</button>
+  </div>
+  <div class="qr-body">
+    <div class="qr-box" id="qrBox" role="img" aria-label="付款二维码"></div>
+    <div class="qr-amount" id="qrAmount"></div>
+    <p class="qr-caption">请使用支付宝扫码，付款后请勿重复支付。</p>
+    <div id="qrMsg" style="font-size:12px;color:#8b99ae;min-height:16px;" role="status" aria-live="polite"></div>
+    <div class="modal-actions">
+      <button id="qrRefreshBtn" class="secondary" type="button">我已付款，刷新结果</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="/payment/vendor/qrcode.js"></script>
+<script>
+'use strict';
+
+function renderQr(text) {
+  const box = document.getElementById('qrBox');
+  box.innerHTML = '';
+  try {
+    const qr = qrcode(0, 'M');
+    qr.addData(text);
+    qr.make();
+    box.innerHTML = qr.createSvgTag(6, 0);
+  } catch(e) {
+    box.textContent = '二维码生成失败，请刷新重试';
+  }
+}
+
+let pending = null;
+let pollTimer = null;
+let delivered = false;
+let selectedProduct = null;
+let selectedMethod = 'alipay';
+const qrDialog = document.getElementById('qrDialog');
+
+function msg(text, err) {
+  const el = document.getElementById('msgArea');
+  el.textContent = text;
+  el.style.color = err ? '#b56a68' : '#8b99ae';
+}
+
+async function api(path, body) {
+  const r = await fetch('../api/shop/' + path, {
+    method: body === undefined ? 'GET' : 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: body === undefined ? undefined : JSON.stringify(body),
+    cache: 'no-store'
+  });
+  const d = await r.json();
+  if (!r.ok||!d.ok) throw Object.assign(new Error(d.error || '请求失败'), {httpStatus: r.status});
+  return d.data;
+}
+
+// ── 产品 ──────────────────────────────────────────────────────────────────
+function selectProduct(p) {
+  selectedProduct = p;
+  document.querySelectorAll('.plan').forEach(el =>
+    el.setAttribute('aria-checked', String(el.dataset.id === String(p.id))));
+  document.getElementById('totalPrice').textContent = '¥' + p.price;
+  document.getElementById('payBtn').disabled = false;
+}
+
+document.querySelectorAll('.method').forEach(btn =>
+  btn.addEventListener('click', () => {
+    selectedMethod = btn.dataset.method;
+    document.querySelectorAll('.method').forEach(b =>
+      b.setAttribute('aria-checked', String(b === btn)));
+  }));
+
+const catalogRequest=api('catalog').then(data=>({data}),error=>({error}));
+async function loadCatalog() {
+  try {
+    const boxLoading=document.getElementById('plansBox');boxLoading.setAttribute('aria-busy','true');boxLoading.textContent='正在加载套餐…';
+    const response=await catalogRequest;if(response.error)throw response.error;const data=response.data;
+    if (!data.enabled || !data.products.length) {
+      msg('在线购买暂未开放，请联系管理员获取卡密。', true);
+      document.getElementById('chooseSection').hidden = true;
+      return;
+    }
+    const box = document.getElementById('plansBox');
+    box.innerHTML = '';
+    for (const p of data.products) {
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'plan'; btn.dataset.id = p.id;
+      btn.setAttribute('role', 'radio'); btn.setAttribute('aria-checked', 'false');
+      const name=document.createElement('b');name.textContent=p.name;const price=document.createElement('strong');price.textContent = '¥' + p.price + '/月';const description=document.createElement('small');description.textContent='付款后获取充值卡密';const stock=document.createElement('small');stock.textContent=(p.available===true||p.available===1)?'可购买':'暂时缺货';btn.append(name,price,description,stock);if(p.warrantyPolicy){const policy=document.createElement('span');policy.className='plan-warranty';policy.textContent=p.warrantyPolicy;btn.append(policy);}
+      if (!(p.available===true||p.available===1)) btn.disabled = true;
+      btn.addEventListener('click', () => selectProduct(p));
+      box.append(btn);
+      if(!selectedProduct&&!btn.disabled)selectProduct(p);
+    }
+  } catch(e) {
+    msg('加载商品失败：' + e.message, true);
+  }
+}
+
+// ── 建单与支付 ─────────────────────────────────────────────────────────────
+document.getElementById('payBtn').addEventListener('click', async () => {
+  if (!selectedProduct) return;
+  const receipt=document.getElementById('receiptEmail');if(!receipt.value.trim()||!receipt.checkValidity()){receipt.reportValidity();receipt.focus();return;}
+  const btn = document.getElementById('payBtn');
+  btn.disabled = true;
+  msg('正在创建订单…');
+  try {
+    if (!pending) {
+      pending = {
+        token: [...crypto.getRandomValues(new Uint8Array(32))]
+          .map(v => v.toString(16).padStart(2, '0')).join(''),
+        productName: selectedProduct.name
+      };
+      try { sessionStorage.setItem('kami-shop-token', pending.token); } catch {}
+    }
+    const order = await api('orders', {token: pending.token, productId: selectedProduct.id, payType: selectedMethod, email: receipt.value.trim()});
+    showOrder(order, selectedProduct);
+    await openCheckout();
+  } catch(e) {
+    msg(e.message, true);
+    btn.disabled = false;
+  }
+});
+
+function showOrder(order, product) {
+  document.getElementById('chooseSection').hidden = true;
+  document.getElementById('orderSection').hidden = false;
+  document.getElementById('orderNo').textContent = order.orderNo || '';
+  document.getElementById('orderName').textContent = product ? product.name : (order.productName || '正在读取套餐信息');
+  document.getElementById('orderPrice').textContent = product ? '¥' + product.price : (order.price || order.money ? '¥'+(order.price||order.money) : '以支付订单金额为准');
+  updateStatusBox(order);
+}
+
+function updateStatusBox(order) {
+  const box = document.getElementById('statusBox');
+  const cls = {UNPAID:'status-wait', PAID_WAIT_CARD:'status-paid', READY:'status-ready'};
+  box.className = 'status-box ' + (cls[order.state] || 'status-wait');
+  box.textContent = order.statusText || order.state;
+  document.getElementById('checkoutBtn').hidden = !order.orderNo || order.state !== 'UNPAID' || !!order.expired;
+  if (order.state === 'READY' && order.cardCode) showCard(order.cardCode);
+}
+
+function showCard(code) {
+  if (delivered) return;
+  delivered = true;
+  clearTimeout(pollTimer);
+  document.getElementById('readySection').hidden = false;
+  document.getElementById('cardCode').textContent = code;
+  document.getElementById('fillBtn').href = '../?purchase=' + encodeURIComponent(pending.token);
+  try { qrDialog.close(); } catch {}
+  if (window.opener) {
+    try {
+      window.opener.postMessage(
+        {type: 'kami-shop-ready', token: pending?.token, cardCode: code}, location.origin);
+    } catch {}
+  } else if(pending?.token) {
+    document.getElementById('statusBox').textContent='支付成功，正在返回充值页并填入卡密…';
+    setTimeout(()=>location.replace('../?purchase='+encodeURIComponent(pending.token)),800);
+  }
+}
+
+// ── 二维码 ─────────────────────────────────────────────────────────────────
+async function openCheckout() {
+  try {
+    const qr = await api('checkout', {token: pending.token});
+    renderQr(qr.qrCode);
+    document.getElementById('qrAmount').textContent = '¥' + qr.money;
+    document.getElementById('qrMsg').textContent = '';
+    qrDialog.showModal();
+    startPoll();
+  } catch(e) {
+    msg(e.message, true);
+    document.getElementById('payBtn').disabled = false;
+  }
+}
+
+document.getElementById('closeQr').addEventListener('click', () => qrDialog.close());
+document.getElementById('checkoutBtn').addEventListener('click', openCheckout);
+
+async function pollOnce() {
+  if (!pending || delivered) return;
+  try {
+    const order = await api('status', {token: pending.token});
+    updateStatusBox(order);
+    if (order.state === 'READY' && order.cardCode) {
+      document.getElementById('qrMsg').textContent = '支付成功，卡密已准备好！';
+      showCard(order.cardCode);
+    } else if (order.state === 'PAID_WAIT_CARD') {
+      document.getElementById('qrMsg').textContent = '支付已确认，正在分配卡密…';
+    }
+  } catch(e) {
+    if (e.httpStatus !== 404) msg(e.message, true);
+  }
+}
+
+document.getElementById('qrRefreshBtn').addEventListener('click', pollOnce);
+document.getElementById('refreshBtn').addEventListener('click', pollOnce);
+
+function startPoll() {
+  clearTimeout(pollTimer);
+  if (delivered) return;
+  const delay = document.hidden ? 5000 : 2000;
+  pollTimer = setTimeout(async () => { await pollOnce(); if (!delivered) startPoll(); }, delay);
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && pending && !delivered) startPoll();
+});
+
+// ── 复制 ───────────────────────────────────────────────────────────────────
+document.getElementById('copyBtn').addEventListener('click', async () => {
+  const code = document.getElementById('cardCode').textContent.trim();
+  try {
+    await navigator.clipboard.writeText(code);
+    document.getElementById('copyBtn').textContent = '已复制 ✓';
+    setTimeout(() => { document.getElementById('copyBtn').textContent = '复制卡密'; }, 2000);
+  } catch {
+    prompt('请手动复制卡密：', code);
+  }
+});
+
+// ── 初始化 ─────────────────────────────────────────────────────────────────
+const urlParams = new URLSearchParams(location.search);
+const restoreToken = urlParams.get('purchase');
+if (restoreToken && /^[a-f0-9]{64}$/.test(restoreToken)) {
+  pending = {token: restoreToken, productName: ''};
+  try { sessionStorage.setItem('kami-shop-token', restoreToken); } catch {}
+  // Keep the recovery token in the URL so refresh can restore the same purchase.
+
+  document.getElementById('chooseSection').hidden = true;
+  document.getElementById('orderSection').hidden = true;
+  msg('正在检查购买记录…');
+  api('status', {token: restoreToken}).then(order => {
+    if(!order||typeof order.orderNo!=='string'||!order.orderNo)throw new Error('订单响应缺少订单号，请联系管理员核验');
+    msg('');showOrder(order);
+    if (!delivered) startPoll();
+  }).catch(e => {
+    if(e.httpStatus===404){document.getElementById('chooseSection').hidden=false;document.getElementById('orderSection').hidden=true;msg('');loadCatalog();}
+    else{msg('恢复订单失败：'+e.message+'。请刷新重试，勿重复付款。',true);}
+  });
+} else {
+  loadCatalog();
+}
+// 通知 opener 页面已加载（bridge.js 监听）
+try {
+  if (window.opener) {
+    const t = urlParams.get('t');
+    window.opener.postMessage({type: 'kami-payment-ready', purchase: t || ''}, location.origin);
+  }
+} catch {}
+</script>
+</body>
+</html>

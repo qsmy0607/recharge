@@ -1,0 +1,59 @@
+server:
+  port: 8080
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        same-site: strict
+        secure: ${SESSION_COOKIE_SECURE:false}
+spring:
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USER:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.ssl.enable: ${SMTP_SSL:true}
+      mail.smtp.ssl.checkserveridentity: true
+      mail.smtp.starttls.enable: ${SMTP_STARTTLS:false}
+      mail.smtp.starttls.required: ${SMTP_STARTTLS:false}
+      mail.smtp.connectiontimeout: 10000
+      mail.smtp.timeout: 15000
+      mail.smtp.writetimeout: 15000
+
+  session:
+    store-type: jdbc
+    jdbc:
+      initialize-schema: always
+      platform: mysql
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:default}
+  datasource:
+    url: "jdbc:mysql://${DB_HOST}:${DB_PORT}/${DB_NAME}?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&connectionTimeZone=UTC"
+    username: ${DB_USER}
+    password: ${DB_PASS}
+    hikari:
+      maximum-pool-size: 5
+  jackson:
+    default-property-inclusion: non_null
+kami:
+  base-url: ${KAMI_BASE_URL}
+  data-key: ${KAMI_DATA_KEY}
+  admin-token: ${KAMI_ADMIN_TOKEN}
+  # 支付公开基础地址（用于 notify_url / return_url 拼接，部署者自建域名）
+  payment-public-base: ${PAYMENT_PUBLIC_BASE:https://example.invalid}
+  # 付款后库存分配轮询间隔（毫秒）
+  payment-poll-delay: ${PAYMENT_POLL_DELAY:10000}
+  poll:
+    enabled: ${KAMI_POLL_ENABLED:true}
+    fixed-delay: 10000
+    batch-size: 20
+    max-attempts: 180
+channels:
+  xiaoxin:
+    enabled: ${CHANNELS_XIAOXIN_ENABLED:false}
+    base-url: ${CHANNELS_XIAOXIN_BASE_URL:https://example.invalid}
+  charles:
+    enabled: ${CHANNELS_CHARLES_ENABLED:false}
+    base-url: ${CHANNELS_CHARLES_BASE_URL:https://example.invalid}

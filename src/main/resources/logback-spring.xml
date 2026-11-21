@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <!--
+      脱敏规则：
+      1. 全项目禁止打印 card_code / session_json / access_token / nonce / 完整请求体。
+      2. 业务日志只允许出现 orderNo、kamiOrderNo、status、脱敏邮箱。
+      3. 不要打开 org.springframework.web 的 DEBUG，会打印请求体。
+    -->
+    <logger name="org.springframework.web" level="WARN"/>
+    <logger name="org.springframework.jdbc" level="WARN"/>
+    <logger name="com.zaxxer.hikari" level="WARN"/>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+</configuration>
