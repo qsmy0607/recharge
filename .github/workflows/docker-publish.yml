@@ -12,6 +12,7 @@ concurrency:
 
 jobs:
   publish:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     env:
       IMAGE: docker.io/jitongyu0607/recharge
@@ -23,10 +24,11 @@ jobs:
         run: |
           tag=$(TZ=Asia/Shanghai date +%Y%m%d%H%M)
           existing=$(git ls-remote --refs origin "refs/tags/$tag")
-          if [ -n "$existing" ]; then
-            echo "::error::Git tag $tag already exists. Run again in the next minute."
-            exit 1
-          fi
+          while [ -n "$existing" ]; do
+            sleep 5
+            tag=$(TZ=Asia/Shanghai date +%Y%m%d%H%M)
+            existing=$(git ls-remote --refs origin "refs/tags/$tag")
+          done
           printf 'tag=%s\n' "$tag" >> "$GITHUB_OUTPUT"
 
       - uses: docker/setup-buildx-action@v3
@@ -54,3 +56,8 @@ jobs:
         run: |
           git tag "$VERSION_TAG" "$GITHUB_SHA"
           git push origin "refs/tags/$VERSION_TAG"
+          {
+            printf 'Git tag: `%s`\n\n' "$VERSION_TAG"
+            printf 'Source commit: `%s`\n\n' "$GITHUB_SHA"
+            printf 'Docker image: `%s:%s`\n' "$IMAGE" "$VERSION_TAG"
+          } >> "$GITHUB_STEP_SUMMARY"
