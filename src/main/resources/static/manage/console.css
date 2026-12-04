@@ -61,3 +61,6 @@ textarea{font-size:14px;color:#26364d}.import-footer>span{color:#5d6a80;font-siz
 #shopSection .product-enable-row input{width:18px!important;height:18px!important;flex:0 0 18px;margin:0;accent-color:#6764ee}
 #shopSection .product-enable-row span{white-space:nowrap}
 @media(max-width:700px){#shopSection .shop-products-grid{grid-template-columns:minmax(0,1fr)}}
+
+.copy-card.copy-card-self{margin-left:6px;border-color:#a7d9b3;background:#e6f6eb;color:#176437}
+.copy-card.copy-card-self:hover{background:#d3efdc}

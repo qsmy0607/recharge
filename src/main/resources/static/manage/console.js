@@ -83,7 +83,7 @@ new MutationObserver(()=>{
   noticeTimer=setTimeout(()=>{noticeBox.textContent='';noticeBox.classList.remove('notice-error');},2000);
  }
 }).observe(noticeBox,{childList:true,characterData:true,subtree:true});
-async function platformAction(id,action,triggerBtn){
+async function platformAction(id,action,triggerBtn,withTemplate=false){
  if(action!=='COPY'&&platformBusy)return;
  const labels={COPY:'复制',ISSUE:'生成平台卡',REISSUE:'重新发卡',DISABLE:'禁用',ENABLE:'启用',VOID_TEST:'测试订单作废并注销',REVOKE:'注销'};
  const label=labels[action]||action;
@@ -93,7 +93,8 @@ async function platformAction(id,action,triggerBtn){
  if(action==='COPY'){
   if(triggerBtn)triggerBtn.disabled=true;
   try{const data=await api('platform-cards',{id:Number(id),action,reason});
-  try{await navigator.clipboard.writeText(data.result);notify('已复制');}
+  const text = withTemplate ? '官方独享账号自助充值网站 recharge.gptxr.net，卡密：' + data.result : data.result;
+  try{await navigator.clipboard.writeText(text);notify('已复制');}
   catch(e){prompt('请手动复制平台卡',data.result);}
   }catch(e){notify('复制失败：'+e.message,true);}
   finally{if(triggerBtn)triggerBtn.disabled=false;}
@@ -109,7 +110,15 @@ async function platformAction(id,action,triggerBtn){
  }catch(e){notify(label+'失败：'+e.message,true);}
  finally{platformBusy=false;document.querySelectorAll('#platformCards button,#inventory button').forEach(b=>b.disabled=false);}
 }
-async function loadPlatform(){const allRows=await api('platform-cards?includeRevoked=true');const filter=document.getElementById('platformStateFilter');const mode=filter?filter.value:'CURRENT';const rows=allRows.filter(row=>mode==='ALL'||(mode==='REVOKED'?row.state==='REVOKED':row.state!=='REVOKED'));const table=document.createElement('table');const head=document.createElement('tr');for(const name of ['编号','平台卡','上游卡','使用状态','销售状态','支付订单','前卡编号','操作']){const th=document.createElement('th');th.textContent=name;head.append(th);}table.append(head);for(const row of rows){const tr=document.createElement('tr');for(const [column,value] of [row.id,row.masked,row.upstream_masked,{ACTIVE:'启用',DISABLED:'禁用',REVOKED:'已注销'}[row.state],row.sale_order_no?'已售出':'未售出',row.sale_order_no||'—',row.previous_id||'—'].entries()){const td=document.createElement('td');td.textContent=value;if(column===1){const copy=document.createElement('button');copy.type='button';copy.className='copy-card';copy.title='复制平台卡';copy.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';copy.addEventListener('click',function(){platformAction(row.id,'COPY',this);});td.append(copy);}tr.append(td);}const actions=document.createElement('td');const options=row.state==='REVOKED'?[['REISSUE','重新发卡']]:[[row.state==='ACTIVE'?'DISABLE':'ENABLE',row.state==='ACTIVE'?'禁用':'启用'],['REVOKE','注销']];for(const [action,label]of options){const button=document.createElement('button');button.className='copy-card';button.textContent=label;if(row.sale_order_no&&(action==='REVOKE'||action==='REISSUE')){button.disabled=true;button.title='已售出卡密不可注销或重新发卡';}button.addEventListener('click',()=>platformAction(row.id,action));actions.append(button);}if(row.sale_order_no&&row.state!=='REVOKED'){const testVoid=document.createElement('button');testVoid.className='copy-card delete-card';testVoid.textContent='作废测试订单';testVoid.addEventListener('click',()=>platformAction(row.id,'VOID_TEST'));actions.append(testVoid);}tr.append(actions);table.append(tr);}$('platformCards').replaceChildren(table);}
+async function loadPlatform(){const allRows=await api('platform-cards?includeRevoked=true');const filter=document.getElementById('platformStateFilter');const mode=filter?filter.value:'CURRENT';const rows=allRows.filter(row=>mode==='ALL'||(mode==='REVOKED'?row.state==='REVOKED':row.state!=='REVOKED'));const table=document.createElement('table');const head=document.createElement('tr');for(const name of ['编号','平台卡','上游卡','使用状态','销售状态','支付订单','前卡编号','操作']){const th=document.createElement('th');th.textContent=name;head.append(th);}table.append(head);for(const row of rows){const tr=document.createElement('tr');for(const [column,value] of [row.id,row.masked,row.upstream_masked,{ACTIVE:'启用',DISABLED:'禁用',REVOKED:'已注销'}[row.state],row.sale_order_no?'已售出':'未售出',row.sale_order_no||'—',row.previous_id||'—'].entries()){const td=document.createElement('td');td.textContent=value;if(column===1){const copy=document.createElement('button');copy.type='button';copy.className='copy-card';copy.title='复制给用户（带模板）';copy.setAttribute('aria-label',copy.title);copy.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';copy.addEventListener('click',()=>platformAction(row.id,'COPY',copy,true));
+ const copyForSelf=document.createElement('button');
+ copyForSelf.type='button';
+ copyForSelf.className='copy-card copy-card-self';
+ copyForSelf.textContent='自用';
+ copyForSelf.title='自用：仅复制卡密';
+ copyForSelf.setAttribute('aria-label',copyForSelf.title);
+ copyForSelf.addEventListener('click',()=>platformAction(row.id,'COPY',copyForSelf));
+ td.append(copy,copyForSelf);}tr.append(td);}const actions=document.createElement('td');const options=row.state==='REVOKED'?[['REISSUE','重新发卡']]:[[row.state==='ACTIVE'?'DISABLE':'ENABLE',row.state==='ACTIVE'?'禁用':'启用'],['REVOKE','注销']];for(const [action,label]of options){const button=document.createElement('button');button.className='copy-card';button.textContent=label;if(row.sale_order_no&&(action==='REVOKE'||action==='REISSUE')){button.disabled=true;button.title='已售出卡密不可注销或重新发卡';}button.addEventListener('click',()=>platformAction(row.id,action));actions.append(button);}if(row.sale_order_no&&row.state!=='REVOKED'){const testVoid=document.createElement('button');testVoid.className='copy-card delete-card';testVoid.textContent='作废测试订单';testVoid.addEventListener('click',()=>platformAction(row.id,'VOID_TEST'));actions.append(testVoid);}tr.append(actions);table.append(tr);}$('platformCards').replaceChildren(table);}
 $('refreshPlatform').addEventListener('click',()=>loadPlatform().catch(e=>$('message').textContent=e.message));
 
 async function loadChannelNotes(){
