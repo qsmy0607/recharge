@@ -1,0 +1,90 @@
+package cn.lkx.kami.service;
+import cn.lkx.kami.support.*;
+import cn.lkx.kami.config.KamiProperties;
+import cn.lkx.kami.provider.*;
+import org.junit.jupiter.api.Test;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.*;
+import java.util.*;
+import java.time.LocalDate;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+class UpstreamInventoryTest {
+ @Test void inventoryHistoryFiltersAndCheck(){
+  var ds=new DriverManagerDataSource("jdbc:h2:mem:upstock;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1","sa","");
+  var db=new JdbcTemplate(ds);
+  db.execute("CREATE TABLE IF NOT EXISTS upstream_card_issues (  inventory_id BIGINT NOT NULL PRIMARY KEY,  issue_kind VARCHAR(24) NOT NULL,  discovered_at DATETIME(6) NOT NULL,  checked_at DATETIME(6) NOT NULL,  upstream_order_no VARCHAR(64) NULL,  account_enc VARBINARY(1024) NULL,  INDEX idx_issue_kind(issue_kind,discovered_at) )");
+  db.execute("CREATE TABLE platform_cards(id BIGINT PRIMARY KEY,inventory_id BIGINT,masked VARCHAR(64),state VARCHAR(16),manually_issued BOOLEAN,previous_id BIGINT,created_at TIMESTAMP,card_hash VARCHAR(64))");
+  db.execute("CREATE TABLE card_inventory(id BIGINT PRIMARY KEY,masked VARCHAR(64),provider VARCHAR(16),created_at TIMESTAMP,card_hash VARCHAR(64))");
+  db.execute("CREATE TABLE inventory_denominations(inventory_id BIGINT PRIMARY KEY,usd_value INT)");
+  db.execute("CREATE TABLE inventory_archives(inventory_id BIGINT PRIMARY KEY)");
+  db.execute("CREATE TABLE orders(id BIGINT PRIMARY KEY,card_hash VARCHAR(64),status VARCHAR(32),email_masked VARCHAR(254))");
+  db.execute("CREATE TABLE platform_redemptions(platform_card_id BIGINT PRIMARY KEY,source VARCHAR(16),account_enc VARBINARY(1024),upstream_order_no VARCHAR(64),ordered_at TIMESTAMP,completed_at TIMESTAMP)");
+  db.execute("CREATE TABLE shop_orders(id BIGINT PRIMARY KEY,platform_card_id BIGINT,order_no VARCHAR(64))");
+  db.execute("CREATE TABLE stock_alert_thresholds(usd_value INT PRIMARY KEY,minimum_stock INT)");
+  var props=new KamiProperties();props.setDataKey("synthetic-query-key");var crypto=new CryptoService(props);
+  db.execute("ALTER TABLE card_inventory ADD card_enc VARBINARY(512)");
+  db.execute("ALTER TABLE inventory_archives ADD (created_at TIMESTAMP, reason VARCHAR(255))");
+  db.execute("ALTER TABLE orders ADD (updated_at TIMESTAMP,upstream_order_no VARCHAR(64))");
+  db.execute("CREATE TABLE card_inventory_meta(inventory_id BIGINT PRIMARY KEY,deleted BOOLEAN,email_enc VARBINARY(512))");
+  db.execute("CREATE TABLE platform_card_events(card_id BIGINT,action VARCHAR(32),created_at TIMESTAMP)");
+  db.execute("CREATE TABLE admin_operation_logs(actor VARCHAR(64),operation VARCHAR(64),details VARCHAR(255))");
+  var charles=mock(CharlesClient.class);
+  when(charles.channel()).thenReturn(Channel.CHARLES);
+  var kami=mock(cn.lkx.kami.client.KamiClient.class);
+  var service=new UpstreamInventory(db,crypto,new ChannelRegistry(List.of(charles)),kami,new RateLimitRegistry(props),new DataSourceTransactionManager(ds));
+  for(int i=1;i<=15;i++){
+   db.update("INSERT INTO card_inventory VALUES(?,?,'charles','2026-12-17 17:00:00',?,?)",i,"UP****"+(1000+i),crypto.fingerprint("TEST-"+i),crypto.encrypt("TEST-"+i));
+   db.update("INSERT INTO inventory_denominations VALUES(?,20)",i);
+  }
+  db.update("INSERT INTO platform_cards(id,inventory_id,masked,state) VALUES(1,1,'OLD','REVOKED'),(2,1,'NEW','ACTIVE'),(3,3,'GONE','REVOKED')");
+  db.update("INSERT INTO orders(id,card_hash,status) VALUES(1,?,'SUCCESS'),(2,?,'PROCESSING')",crypto.fingerprint("TEST-2"),crypto.fingerprint("TEST-4"));
+  db.update("INSERT INTO upstream_card_issues(inventory_id,issue_kind,discovered_at,checked_at) VALUES(3,'INVALID',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)");
+  db.update("INSERT INTO inventory_archives VALUES(3,CURRENT_TIMESTAMP,'archived')");
+  var all=new UpstreamInventory.Filter(1,10,"ALL",null,null,null,null,null,null,null);
+  var page=service.list(all);
+  assertEquals(Map.of("ALL",15L,"USED",1L,"UNUSED",13L,"ISSUES",1L),page.counts());
+  assertEquals(10,page.items().size());
+  assertEquals(15,((Number)page.items().get(0).get("id")).intValue());
+  assertEquals("NEW",service.detail(1).get("platform_masked"));
+  assertEquals("PROCESSING",service.detail(4).get("detail"));
+  assertEquals("archived",service.detail(3).get("archive_reason"));
+  assertFalse(page.items().get(0).containsKey("card_hash"));
+  var date=LocalDate.of(2026,12,18);
+  var match=service.list(new UpstreamInventory.Filter(3,10,"ISSUES",20,"charles","INVALID","HISTORY","1003",date,date));
+  assertEquals(1,match.total());assertEquals(1,match.page());
+  assertEquals(1,service.list(new UpstreamInventory.Filter(1,10,"USED",null,null,null,null,"TEST-2",null,null)).total());
+  var rows=new com.fasterxml.jackson.databind.ObjectMapper().createArrayNode();
+  rows.addObject().put("card_key","TEST-1").put("found",false).put("card_status","voided");
+  when(charles.lookupCards(List.of("TEST-1"))).thenReturn(rows);
+  service.check(1);
+  assertEquals("INVALID",service.detail(1).get("detail"));
+  assertThrows(BizException.class,()->service.check(3));
+  assertEquals("INVALID",service.detail(3).get("detail"));
+  db.update("UPDATE card_inventory SET provider='kami' WHERE id=1");
+  db.update("UPDATE upstream_card_issues SET issue_kind='UNVERIFIED_USE' WHERE inventory_id=1");
+  var voucher=new cn.lkx.kami.client.KamiDtos.Voucher("****1001","5X","used");
+  var success=new cn.lkx.kami.client.KamiDtos.Order(21L,"K21","success","alice@example.com",null,null,null,null,null,null);
+  when(kami.queryCard("TEST-1")).thenReturn(new cn.lkx.kami.client.KamiDtos.CardQueryResp(voucher,null))
+      .thenReturn(new cn.lkx.kami.client.KamiDtos.CardQueryResp(voucher,success));
+  service.check(1);
+  assertEquals("UNVERIFIED_USE",service.detail(1).get("detail"));
+  service.check(1);
+  service.check(1);
+  var result=service.detail(1);
+  assertEquals("UPSTREAM",result.get("detail"));
+  assertEquals("a***@example.com",result.get("account"));
+  assertEquals("K21",result.get("upstream_no"));
+  assertFalse(result.containsKey("issue_email"));
+  assertEquals(2L,service.list(all).counts().get("USED"));
+  assertEquals(1L,service.list(all).counts().get("ISSUES"));
+  assertEquals(2,db.queryForObject("SELECT COUNT(*) FROM orders",Integer.class));
+  assertEquals(0,db.queryForObject("SELECT COUNT(*) FROM platform_redemptions",Integer.class));
+  assertEquals("ACTIVE",result.get("platform_state"));
+  InventoryIssues.record(db,1,null,null,null);
+  assertEquals("UPSTREAM",service.detail(1).get("detail"));
+  db.update("UPDATE upstream_card_issues SET upstream_order_no='OTHER' WHERE inventory_id=1");
+  assertThrows(BizException.class,()->service.check(1));
+ }
+}

@@ -38,7 +38,8 @@ spring:
   jackson:
     default-property-inclusion: non_null
 kami:
-  base-url: ${KAMI_BASE_URL}
+  base-url: ${KAMI_BASE_URL:https://kami.l-kx.cn}
+  buyer-secret: ${KAMI_BUYER_SECRET:}
   data-key: ${KAMI_DATA_KEY}
   admin-token: ${KAMI_ADMIN_TOKEN}
   # 支付公开基础地址（用于 notify_url / return_url 拼接，部署者自建域名）
@@ -47,13 +48,30 @@ kami:
   payment-poll-delay: ${PAYMENT_POLL_DELAY:10000}
   poll:
     enabled: ${KAMI_POLL_ENABLED:true}
-    fixed-delay: 10000
+    fixed-delay: 5000
     batch-size: 20
     max-attempts: 180
+  # 已失败或待核验 Kami 订单的状态核对间隔，与充值进行中的回查分开配置
+  reconcile:
+    fixed-delay: ${KAMI_RECONCILE_FIXED_DELAY:300000}
 channels:
+  easysub:
+    enabled: ${CHANNELS_EASYSUB_ENABLED:false}
+    batch-key: ${CHANNELS_EASYSUB_BATCH_KEY:}
+    site-key: ${CHANNELS_EASYSUB_SITE_KEY:}
   xiaoxin:
     enabled: ${CHANNELS_XIAOXIN_ENABLED:false}
     base-url: ${CHANNELS_XIAOXIN_BASE_URL:https://example.invalid}
   charles:
     enabled: ${CHANNELS_CHARLES_ENABLED:false}
     base-url: ${CHANNELS_CHARLES_BASE_URL:https://example.invalid}
+
+redemption:
+  throttle:
+    max-failures: ${REDEMPTION_MAX_FAILURES:5}
+    failure-window: ${REDEMPTION_FAILURE_WINDOW:10m}
+    initial-cooldown: ${REDEMPTION_INITIAL_COOLDOWN:15m}
+    max-cooldown: ${REDEMPTION_MAX_COOLDOWN:2h}
+    escalation-reset: ${REDEMPTION_ESCALATION_RESET:24h}
+    visitor-ttl: ${REDEMPTION_VISITOR_TTL:30d}
+    secure-cookie: ${REDEMPTION_SECURE_COOKIE:true}

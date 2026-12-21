@@ -102,7 +102,7 @@ class PollingWorkerSafetyTest {
 
     @Test
     void timeoutAndAvailableCardWithoutOrderNeverPermitResubmit() {
-        when(client.submit(anyString(), anyString())).thenThrow(new KamiTimeoutException("v1/recharge/submit", "测试超时"));
+        when(client.submit(anyString(), anyString())).thenThrow(new KamiTimeoutException("redeem/create", "测试超时"));
         worker.tick();
         worker.tick();
         verify(client, times(1)).submit(anyString(), anyString());
@@ -113,7 +113,7 @@ class PollingWorkerSafetyTest {
     @Test
     void exhaustedCardQueryQuotaRetainsUnknown() {
         when(limits.tryAcquire(RateLimitRegistry.CARD_QUERY)).thenReturn(false);
-        when(client.submit(anyString(), anyString())).thenThrow(new KamiTimeoutException("v1/recharge/submit", "测试超时"));
+        when(client.submit(anyString(), anyString())).thenThrow(new KamiTimeoutException("redeem/create", "测试超时"));
         worker.tick();
         worker.tick();
         assertEquals("SUBMIT_UNKNOWN", persisted.get().name());
@@ -124,7 +124,7 @@ class PollingWorkerSafetyTest {
     @ParameterizedTest
     @ValueSource(ints = {409, 500, 502, 503, 504, 599})
     void conflictAndServerErrorsStopSubmissionAndReconcile(int status) {
-        when(client.submit(anyString(), anyString())).thenThrow(new KamiException(status, "v1/recharge/submit", "测试错误"));
+        when(client.submit(anyString(), anyString())).thenThrow(new KamiException(status, "redeem/create", "测试错误"));
         worker.tick();
         worker.tick();
         assertUnknownOrManual();
@@ -157,7 +157,7 @@ class PollingWorkerSafetyTest {
     @Test
     void unknownReconciliationAdoptsExistingOrderWithoutSubmitting() {
         persisted.set(OrderStatus.valueOf("SUBMIT_UNKNOWN"));
-        KamiDtos.Order upstream = new KamiDtos.Order(123L, "UPSTREAM", "processing", null, null, null, null, null, null);
+        KamiDtos.Order upstream = new KamiDtos.Order(123L, "UPSTREAM", "processing", null, null, null, null, null, null, null);
         when(client.queryCard(anyString())).thenReturn(new KamiDtos.CardQueryResp(null, upstream));
         worker.tick();
         verify(client, never()).submit(anyString(), anyString());
@@ -167,8 +167,8 @@ class PollingWorkerSafetyTest {
 
     @Test
     void failedReconciliationNeverFallsBackToPending() {
-        when(client.submit(anyString(), anyString())).thenThrow(new KamiTimeoutException("v1/recharge/submit", "测试超时"));
-        when(client.queryCard(anyString())).thenThrow(new KamiException(503, "v1/card/query", "测试维护"));
+        when(client.submit(anyString(), anyString())).thenThrow(new KamiTimeoutException("redeem/create", "测试超时"));
+        when(client.queryCard(anyString())).thenThrow(new KamiException(503, "voucher/inspect", "测试维护"));
         worker.tick();
         worker.tick();
         assertUnknownOrManual();

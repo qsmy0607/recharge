@@ -22,7 +22,12 @@ public final class KamiDtos {
                           @JsonProperty("account_id") String accountId,
                           @JsonProperty("plan_type") String planType,
                           @JsonProperty("organization_id") String organizationId,
-                          @JsonProperty("access_token_present") Boolean accessTokenPresent) {
+                          @JsonProperty("access_token_present") Boolean accessTokenPresent,
+                          @JsonProperty("billing_status") String billingStatus,
+                          @JsonProperty("billing_label") String billingLabel) {
+        public Preview(String email,String accountId,String planType,String organizationId,Boolean accessTokenPresent) {
+            this(email,accountId,planType,organizationId,accessTokenPresent,null,null);
+        }
     }
 
     /** 风险确认对象。nonce 只落在服务端，不下发前端。 */
@@ -46,6 +51,7 @@ public final class KamiDtos {
                         @JsonProperty("email_masked") String emailMasked,
                         @JsonProperty("created_at") String createdAt,
                         @JsonProperty("updated_at") String updatedAt,
+                        @JsonProperty("completed_at") String completedAt,
                         String message,
                         Confirmation confirmation,
                         Queue queue) {

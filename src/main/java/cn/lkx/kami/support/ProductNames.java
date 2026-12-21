@@ -10,8 +10,18 @@ import java.util.regex.Pattern;
 public final class ProductNames {
     private ProductNames() {}
 
+    private static boolean isCharlesPro100(String provider,String plan) {
+        return "charles".equalsIgnoreCase(provider) && plan!=null && "pro5".equalsIgnoreCase(plan.strip());
+    }
+
+    public static void checkDenomination(String provider,String plan,Integer usd) {
+        if (isCharlesPro100(provider,plan) && !Integer.valueOf(100).equals(usd))
+            throw new BizException(409,"上游套餐对应 100 美元，请核对库存面额");
+    }
+
     public static String display(String provider, String value) {
         if (value == null) return null;
+        if (isCharlesPro100(provider,value)) return "GPT Pro100美元(10X)";
         String alias = value.replaceAll("[\\s\\p{Z}]+", "").toUpperCase(Locale.ROOT);
         if ("kami".equals(provider)) {
             if (alias.equals("非区20X") || alias.equals("20X")) return "GPT Pro200美元(20X)";

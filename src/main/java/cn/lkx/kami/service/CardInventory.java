@@ -30,8 +30,8 @@ public class CardInventory {
     }
 
     public static String provider(String value) {
-        if (value == null || !Set.of("kami", "xiaoxin", "charles").contains(value)) {
-            throw new BizException(422, "请选择 plus-88、北辰(十二点醒)或 Charles 渠道");
+        if (value == null || !Set.of("kami", "xiaoxin", "charles", "easysub").contains(value)) {
+            throw new BizException(422, "请选择 plus-88、北辰(十二点醒)、Charles 或 EasySub 渠道");
         }
         return value;
     }

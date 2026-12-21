@@ -25,6 +25,8 @@ public class OrderUpdater {
 
     private static final int DEFAULT_INTERVAL_SECONDS = 10;
     private static final int AWAITING_CONFIRMATION_INTERVAL_SECONDS = 60;
+    private static final int KAMI_RECHECK_SECONDS = 15;
+    private static final int REVIEW_SECONDS = 300;
 
     private final OrderRepository repo;
     private final ObjectMapper mapper;
@@ -38,6 +40,10 @@ public class OrderUpdater {
 
     public void apply(Order order, KamiDtos.Order upstream) {
         if (upstream == null) {
+            if (isKami(order)) {
+                retryKami(order, "未收到有效订单，继续回查");
+                return;
+            }
             if (order.getAttempts() + 1 > maxAttempts) {
                 repo.updateStatus(order.getId(), OrderStatus.MANUAL_REVIEW,
                         "多次回查未收到有效订单，请人工核验，禁止重复提交", Instant.now().plusSeconds(86400));
@@ -60,9 +66,18 @@ public class OrderUpdater {
         }
         int attempts = order.getAttempts() + 1;
         String lastError = upstream.message();
+        Instant nextPoll = nextPollAt(status, upstream.queue());
 
-        // 轮询次数超限仍未终结，说明上游卡住了，转人工而不是无限打上游
-        if (!status.isTerminal() && attempts > maxAttempts) {
+        if (isKami(order)) {
+            if (status == OrderStatus.FAILED || status == OrderStatus.UPDATE_REQUIRED || status == OrderStatus.MANUAL_REVIEW) {
+                status = OrderStatus.MANUAL_REVIEW;
+                lastError = "上游返回异常，请人工核验，禁止重复提交";
+            } else if (status == OrderStatus.SUBMIT_UNKNOWN) {
+                status = OrderStatus.SUBMIT_UNKNOWN;
+                lastError = "充值结果核对中，请勿重复提交";
+            }
+            if (!status.isTerminal()) nextPoll = nextKamiPoll(order);
+        } else if (!status.isTerminal() && attempts > maxAttempts) {
             status = OrderStatus.MANUAL_REVIEW;
             lastError = "轮询超过 " + maxAttempts + " 次仍未终结，已转人工核验";
             log.error("订单转人工 id={} attempts={}", order.getId(), attempts);
@@ -77,13 +92,52 @@ public class OrderUpdater {
                 toJson(upstream.confirmation()),
                 toJson(upstream.queue()),
                 lastError,
-                nextPollAt(status, upstream.queue()),
+                nextPoll,
                 attempts);
 
         if (status.isTerminal()) {
             // 终态后 Session 没有保留价值，立刻抹掉
             repo.clearSensitive(order.getId());
             log.info("订单终结 id={} status={}", order.getId(), status);
+        }
+    }
+
+    private boolean isKami(Order order) {
+        return "kami".equalsIgnoreCase(order.getProvider());
+    }
+
+    private boolean activeKamiQueue(Order order) {
+        if (!isKami(order) || order.getQueueState() == null) return false;
+        try {
+            return Boolean.TRUE.equals(mapper.readValue(order.getQueueState(), KamiDtos.Queue.class).enabled());
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
+    private Instant reviewDeadline(Order order) {
+        Instant submitted = repo.submissionTime(order.getId());
+        if (submitted == null) submitted = order.getCreatedAt();
+        return submitted == null ? Instant.MAX : submitted.plusSeconds(activeKamiQueue(order) ? 120 * 60L + REVIEW_SECONDS : REVIEW_SECONDS);
+    }
+
+    private Instant nextKamiPoll(Order order) {
+        Instant next = Instant.now().plusSeconds(KAMI_RECHECK_SECONDS);
+        Instant deadline = reviewDeadline(order);
+        return next.isBefore(deadline) ? next : deadline;
+    }
+
+    boolean expireReview(Order order) {
+        if (Instant.now().isBefore(reviewDeadline(order))) return false;
+        repo.updateStatus(order.getId(), OrderStatus.MANUAL_REVIEW,
+                activeKamiQueue(order) ? "排队回查超时，请人工核验" : "回查满 300 秒仍未确认充值结果，请人工核验", Instant.now().plusSeconds(86400));
+        repo.clearSensitive(order.getId());
+        return true;
+    }
+
+    void retryKami(Order order, String message) {
+        if (!expireReview(order)) {
+            repo.touch(order.getId(), nextKamiPoll(order), message, order.getAttempts() + 1);
         }
     }
 

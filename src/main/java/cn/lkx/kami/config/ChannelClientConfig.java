@@ -25,6 +25,19 @@ public class ChannelClientConfig {
         return new CharlesClient(builder.build(), mapper, required(env, "channels.charles.base-url"));
     }
 
+    @Bean
+    @ConditionalOnProperty(prefix="channels.easysub",name="enabled",havingValue="true")
+    cn.lkx.kami.provider.EasySubClient easySubClient(RestClient.Builder builder, ObjectMapper mapper,
+            org.springframework.core.env.Environment env) {
+        var factory=new org.springframework.http.client.SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(4000);
+        factory.setReadTimeout(15000);
+        String site=env.getProperty("channels.easysub.site-key","");
+        if(!site.isBlank())builder.defaultHeader("X-Autosub-Site-Key",site);
+        return new cn.lkx.kami.provider.EasySubClient(builder.requestFactory(factory).build(),
+                required(env,"channels.easysub.batch-key"),mapper);
+    }
+
     private static String required(org.springframework.core.env.Environment env, String key) {
         String value = env.getProperty(key);
         if (value == null || value.isBlank() || value.contains("example.invalid")) {

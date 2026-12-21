@@ -21,6 +21,9 @@ class OrderApiSafetyTest {
     @Autowired private MockMvc mvc;
     @Autowired private ObjectMapper mapper;
     @MockBean private OrderService service;
+    @MockBean private cn.lkx.kami.service.RedemptionThrottle redemptionThrottle;
+    @MockBean private cn.lkx.kami.service.PlatformCards platformCards;
+    @MockBean private org.springframework.jdbc.core.JdbcTemplate jdbc;
 
     @Test
     void orderResponseMustNotBeCached() throws Exception {

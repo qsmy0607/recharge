@@ -210,7 +210,7 @@ public class PaymentService {
                 "LEFT JOIN payment_allocations a ON a.card_hash=i.card_hash " +
                 "LEFT JOIN payment_stock_exclusions x ON x.card_hash=i.card_hash " +
                 "WHERE " + filter + " AND o.id IS NULL AND m.email_enc IS NULL " +
-                "AND COALESCE(m.deleted,FALSE)=FALSE AND a.card_hash IS NULL AND x.card_hash IS NULL " +
+                "AND NOT EXISTS(SELECT 1 FROM upstream_card_issues u WHERE u.inventory_id=i.id) AND COALESCE(m.deleted,FALSE)=FALSE AND a.card_hash IS NULL AND x.card_hash IS NULL " +
                 "ORDER BY i.created_at ASC, i.id ASC LIMIT 30",
                 (rs, n) -> new Candidate(rs.getLong(1), rs.getString(2), rs.getBytes(3), rs.getString(4)),
                 args.toArray());
@@ -243,6 +243,7 @@ public class PaymentService {
         Long metaDeleted = jdbc.queryForObject("SELECT COUNT(*) FROM card_inventory_meta WHERE inventory_id=? AND (deleted=TRUE OR email_enc IS NOT NULL)",
                 Long.class, candidate.id());
         if (metaDeleted != null && metaDeleted > 0) return false;
+        if (!jdbc.queryForList("SELECT inventory_id FROM upstream_card_issues WHERE inventory_id=? FOR UPDATE",candidate.id()).isEmpty())return false;
         jdbc.update("INSERT INTO payment_allocations(card_hash,inventory_id,payment_no,created_at) VALUES(?,?,?,?)",
                 candidate.hash(), candidate.id(), waiting.orderNo(), now());
         jdbc.update("UPDATE payment_orders SET state='READY',updated_at=? WHERE order_no=?",

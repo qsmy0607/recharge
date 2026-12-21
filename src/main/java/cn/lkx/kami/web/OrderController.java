@@ -60,15 +60,15 @@ public class OrderController {
         return ApiResp.ok(service.queue(orderNo, req.enabled(), req.ackPaid()));
     }
 
-    public record CardReq(@NotBlank(message = "请填写卡密") String cardCode) {
+    public record CardReq(@NotBlank(message = "请填写卡密") String cardCode) implements RedemptionRequestGuard.CardInput {
     }
 
     public record VerifyReq(@NotBlank(message = "请填写卡密") String cardCode,
-                            @NotBlank(message = "请粘贴 Session") String sessionJson) {
+                            @NotBlank(message = "请粘贴 Session") String sessionJson) implements RedemptionRequestGuard.CardInput {
     }
 
     public record CreateReq(@NotBlank(message = "请填写卡密") String cardCode,
-                            @NotBlank(message = "请粘贴 Session") String sessionJson) {
+                            @NotBlank(message = "请粘贴 Session") String sessionJson) implements RedemptionRequestGuard.CardInput {
     }
 
     public record ConfirmReq(boolean accepted, String ackText) {

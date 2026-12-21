@@ -25,7 +25,7 @@ class OrderUpdaterSafetyTest {
         Order order = new Order();
         order.setId(1L);
         order.setStatus(OrderStatus.valueOf("SUBMIT_UNKNOWN"));
-        updater.apply(order, new KamiDtos.Order(123L, "UPSTREAM", status, null, null, null, null, null, null));
+        updater.apply(order, new KamiDtos.Order(123L, "UPSTREAM", status, null, null, null, null, null, null, null));
         verify(repo, never()).updateFromUpstream(anyLong(), eq(OrderStatus.PENDING_SUBMIT), any(), any(), any(), any(), any(), any(), any(), anyInt());
         verify(repo, never()).updateFromUpstream(anyLong(), eq(OrderStatus.SUCCESS), any(), any(), any(), any(), any(), any(), any(), anyInt());
         verify(repo, never()).updateFromUpstream(anyLong(), eq(OrderStatus.FAILED), any(), any(), any(), any(), any(), any(), any(), anyInt());

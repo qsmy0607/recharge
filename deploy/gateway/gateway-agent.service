@@ -1,0 +1,17 @@
+[Unit]
+Description=Gateway configuration agent
+After=network-online.target
+
+[Service]
+User=gateway
+WorkingDirectory=/home/chatgpt-share-server-full
+EnvironmentFile=/etc/gateway-agent.env
+StateDirectory=gateway-agent
+StateDirectoryMode=0700
+ExecStart=/usr/bin/python3 /opt/gateway/agent.py
+Restart=always
+RestartSec=10
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

@@ -23,6 +23,9 @@ public record OrderView(
         String message,
         Instant createdAt,
         Instant updatedAt,
+        Integer usdValue,
+        String cardMasked,
+        Instant completedAt,
         @JsonIgnore String provider,
         @JsonIgnore String providerName) {
 

@@ -14,6 +14,11 @@ public class Order {
     private long id;
     private String orderNo;
     private String cardHash;
+    private Integer usdValue;
+
+    public Integer getUsdValue() { return usdValue; }
+    public void setUsdValue(Integer usdValue) { this.usdValue = usdValue; }
+
     private String provider = "kami";
     private byte[] cardEnc;
     private byte[] sessionEnc;
@@ -27,6 +32,11 @@ public class Order {
     private String confirmation;
     private String queueState;
     private int attempts;
+    private int kamiAutoRetryCount;
+    private Long kamiVerifiedOrderId;
+    private String kamiVerifiedBy;
+    private Instant kamiVerifiedAt;
+    private Instant kamiAutoReconcileAt;
     private String lastError;
     private Instant nextPollAt;
     private Instant createdAt;
@@ -146,6 +156,23 @@ public class Order {
     public void setAttempts(int attempts) {
         this.attempts = attempts;
     }
+
+    public int getKamiAutoRetryCount() {
+        return kamiAutoRetryCount;
+    }
+
+    public void setKamiAutoRetryCount(int count) {
+        this.kamiAutoRetryCount = count;
+    }
+
+    public Long getKamiVerifiedOrderId() { return kamiVerifiedOrderId; }
+    public void setKamiVerifiedOrderId(Long id) { this.kamiVerifiedOrderId = id; }
+    public String getKamiVerifiedBy() { return kamiVerifiedBy; }
+    public void setKamiVerifiedBy(String actor) { this.kamiVerifiedBy = actor; }
+    public Instant getKamiVerifiedAt() { return kamiVerifiedAt; }
+    public void setKamiVerifiedAt(Instant at) { this.kamiVerifiedAt = at; }
+    public Instant getKamiAutoReconcileAt() { return kamiAutoReconcileAt; }
+    public void setKamiAutoReconcileAt(Instant at) { this.kamiAutoReconcileAt = at; }
 
     public String getLastError() {
         return lastError;

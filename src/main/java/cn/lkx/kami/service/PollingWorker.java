@@ -17,9 +17,11 @@ import org.springframework.stereotype.Component;
 import java.time.Instant;
 import java.util.List;
 
-/** 提交先持久化未知状态，任何不确定结果都只回查，绝不自动重提。 */
+/** 结果不明只回查。Kami 明确失败且原卡可用时，仅允许原单同卡重试一次。 */
 @Component
 public class PollingWorker {
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    private cn.lkx.kami.provider.EasySubClient easySub;
     private static final Logger log = LoggerFactory.getLogger(PollingWorker.class);
     private final OrderRepository repo;
     private final KamiClient client;
@@ -45,7 +47,7 @@ public class PollingWorker {
         this.maxAttempts = props.getPoll().getMaxAttempts();
     }
 
-    @Scheduled(fixedDelayString = "${kami.poll.fixed-delay:10000}")
+    @Scheduled(fixedDelayString = "${kami.poll.fixed-delay:5000}")
     public void tick() {
         if (!pollingEnabled) return;
         try {
@@ -72,18 +74,31 @@ public class PollingWorker {
     }
 
     private void submit(Order order) {
-        if("charles".equalsIgnoreCase(order.getProvider())) {
-            if(charles==null) return;
-            String card=crypto.decrypt(order.getCardEnc());
-            String session=crypto.decrypt(order.getSessionEnc());
-            if(session==null){markManual(order,"Session ??");return;}
-            if(!repo.claimSubmission(order.getId(),Instant.now().plusSeconds(60))) return;
-            try{ applyCharles(order,charles.submit(card,session)); }
-            catch(Exception e){backoff(order,30,"Charles ??????????????");}
+        // Old workers could leave a retry queued across a deployment.
+        if(order.getKamiAutoRetryCount()>0 || order.getKamiOrderId()!=null || order.getUpstreamOrderId()!=null){
+            markManual(order,"历史重试任务或已有上游订单，禁止重复提交");
             return;
         }
-        // Other channels are disabled in Charles-only mode.
-        if(charles!=null) return;
+        if("charles".equalsIgnoreCase(order.getProvider())) {
+            if(charles==null){markManual(order,"Charles 渠道不可用，请人工核验");return;}
+            String card=crypto.decrypt(order.getCardEnc());
+            String session=crypto.decrypt(order.getSessionEnc());
+            if(session==null){markManual(order,"Session 已丢失，请人工核验");return;}
+            if(!repo.claimSubmission(order.getId(),Instant.now().plusSeconds(60))) return;
+            try{ applyUpstream(order,charles.submit(card,session)); }
+            catch(Exception e){backoff(order,30,"Charles 提交结果未知，仅回查原单");}
+            return;
+        }
+        if("easysub".equalsIgnoreCase(order.getProvider())) {
+            if(easySub==null){markManual(order,"EasySub 渠道不可用，请人工核验");return;}
+            if(!repo.claimSubmission(order.getId(),Instant.now().plusSeconds(60)))return;
+            try {
+                var accepted=easySub.submitPrepared(crypto.decrypt(order.getCardEnc()),crypto.decrypt(order.getSessionEnc()));
+                repo.acceptEasySub(order.getId(),accepted.order().upstreamId(),crypto.encrypt("query:"+accepted.queryToken()));
+            } catch(Exception e){backoff(order,30,"提交结果未知，仅回查原单");}
+            return;
+        }
+        if(!"kami".equalsIgnoreCase(order.getProvider())) return;
         String cardCode = crypto.decrypt(order.getCardEnc());
         String session = crypto.decrypt(order.getSessionEnc());
         if (session == null) {
@@ -93,11 +108,15 @@ public class PollingWorker {
         // CAS在独立事务中提交成功后才允许网络调用；崩溃即留在未知状态。
         if (!repo.claimSubmission(order.getId(), Instant.now().plusSeconds(60))) return;
         order.setStatus(OrderStatus.SUBMIT_UNKNOWN);
+        sendKami(order,cardCode,session);
+    }
+
+    private void sendKami(Order order,String cardCode,String session) {
         try {
             KamiDtos.SubmitResp resp = client.submit(cardCode, session);
-            updater.apply(order, resp == null ? null : resp.order());
+            handleKami(order,cardCode,resp == null ? null : resp.order());
             if (resp == null || resp.order() == null
-                    || OrderStatus.fromUpstream(resp.order().status()) == OrderStatus.SUBMIT_UNKNOWN) {
+                    || resp.order().id() == null || resp.order().id() <= 0) {
                 reconcile(order, cardCode);
             }
         } catch (Exception e) {
@@ -107,21 +126,59 @@ public class PollingWorker {
         }
     }
 
+    private void handleKami(Order order,String originalCard,KamiDtos.Order result) {
+        if(result!=null && "failed".equalsIgnoreCase(result.status())
+                && result.id()!=null && result.id()>0 && order.getKamiAutoRetryCount()==0
+                && order.getSessionEnc()!=null && order.getCardHash()!=null
+                && (order.getKamiOrderId()==null || order.getKamiOrderId().equals(result.id()))
+                && (order.getUpstreamOrderId()==null || order.getUpstreamOrderId().equals(result.id().toString()))
+                && (order.getEmailMasked()==null || result.emailMasked()==null
+                    || order.getEmailMasked().equalsIgnoreCase(result.emailMasked()))
+                && limits.tryAcquire(RateLimitRegistry.CARD_QUERY)) {
+            KamiDtos.CardQueryResp check;
+            try {
+                check=client.queryCard(originalCard);
+            } catch(RuntimeException unavailable) {
+                updater.apply(order,result);
+                return;
+            }
+            if(check!=null && check.voucher()!=null && "available".equalsIgnoreCase(check.voucher().status())
+                    && (check.order()==null || (result.id().equals(check.order().id())
+                        && "failed".equalsIgnoreCase(check.order().status())))
+                    && limits.tryAcquire(RateLimitRegistry.SUBMIT)) {
+                String session=crypto.decrypt(order.getSessionEnc());
+                if(session!=null && !session.isBlank()){
+                    if(!repo.claimSameCardRetry(order,result.id(),Instant.now().plusSeconds(60))) return;
+                    order.setKamiAutoRetryCount(1);
+                    order.setStatus(OrderStatus.SUBMIT_UNKNOWN);
+                    order.setKamiOrderId(null);
+                    order.setKamiOrderNo(null);
+                    order.setUpstreamOrderId(null);
+                    order.setUpstreamOrderNo(null);
+                    order.setAttempts(0);
+                    sendKami(order,originalCard,session);
+                    return;
+                }
+            }
+        }
+        updater.apply(order,result);
+    }
+
     private void reconcile(Order order, String cardCode) {
         if (!limits.tryAcquire(RateLimitRegistry.CARD_QUERY)) {
-            repo.touch(order.getId(), Instant.now().plusSeconds(30), "结果未知，等待卡密回查额度", order.getAttempts());
+            updater.retryKami(order, "结果未知，等待卡密回查额度");
             return;
         }
         try {
             KamiDtos.CardQueryResp resp = client.queryCard(cardCode);
             if (resp != null && resp.order() != null) {
-                updater.apply(order, resp.order());
+                handleKami(order,cardCode,resp.order());
             } else {
                 // available也不能证明之前的请求不会稍后受理。
-                backoff(order, 30, "结果未知，尚未查到订单，禁止重复提交");
+                updater.retryKami(order, "结果未知，尚未查到订单，禁止重复提交");
             }
         } catch (Exception e) {
-            backoff(order, 60, "结果未知，卡密回查暂不可用");
+            updater.retryKami(order, "结果未知，卡密回查暂不可用");
         }
     }
 
@@ -131,32 +188,61 @@ public class PollingWorker {
                 Instant.now(), batchSize);
         for (Order order : due) {
             try {
-                if("charles".equalsIgnoreCase(order.getProvider())) {
-                    if(charles!=null) applyCharles(order,charles.query(crypto.decrypt(order.getCardEnc()),order.getUpstreamOrderId()));
+                if (updater.expireReview(order)) continue;
+                if("easysub".equalsIgnoreCase(order.getProvider())){
+                    if(easySub==null)backoff(order,60,"渠道不可用，等待回查");
+                    else {
+                        String card=crypto.decrypt(order.getCardEnc());
+                        String id=order.getUpstreamOrderId();
+                        String secret=id==null || order.getSessionEnc()==null?null:crypto.decrypt(order.getSessionEnc());
+                        applyUpstream(order,secret!=null && secret.startsWith("query:")
+                                ?easySub.poll(card,id,secret.substring(6)):easySub.query(card,id));
+                    }
                     continue;
                 }
-                if(charles!=null) continue;
+                if("charles".equalsIgnoreCase(order.getProvider())) {
+                    if(charles!=null) applyUpstream(order,charles.query(crypto.decrypt(order.getCardEnc()),order.getUpstreamOrderId()));
+                    continue;
+                }
+                if(!"kami".equalsIgnoreCase(order.getProvider())) continue;
                 String cardCode = crypto.decrypt(order.getCardEnc());
-                if (order.getStatus() == OrderStatus.SUBMIT_UNKNOWN || order.getKamiOrderId() == null) {
+                if (order.getKamiOrderId() == null) {
                     reconcile(order, cardCode);
                 } else if (limits.tryAcquire(RateLimitRegistry.ORDER_QUERY)) {
                     KamiDtos.OrderQueryResp resp = client.queryOrder(cardCode, order.getKamiOrderId());
-                    updater.apply(order, resp == null ? null : resp.order());
+                    handleKami(order,cardCode,resp == null ? null : resp.order());
+                } else {
+                    updater.retryKami(order, "结果未知，等待订单回查额度");
+                }
+            } catch (cn.lkx.kami.client.KamiException e) {
+                if (e.getStatus() == 403 && e.getMessage() != null && e.getMessage().contains("卡密不匹配")) {
+                    markManual(order, "上游订单与卡密不匹配，请人工核验");
+                } else {
+                    updater.retryKami(order, "订单回查暂不可用，禁止重复提交");
                 }
             } catch (Exception e) {
-                backoff(order, 60, "订单回查暂不可用，禁止重复提交");
+                if ("kami".equalsIgnoreCase(order.getProvider())) updater.retryKami(order, "订单回查暂不可用，禁止重复提交");
+                else backoff(order, 60, "订单回查暂不可用，禁止重复提交");
             }
         }
     }
 
-    private void applyCharles(Order order, cn.lkx.kami.provider.ChannelOrder upstream) {
-        if(upstream!=null && upstream.status()==cn.lkx.kami.provider.ChannelOrderStatus.MANUAL_REVIEW){markManual(order,"Charles requires manual review");return;}
-        if(upstream==null || upstream.upstreamId()==null || upstream.status()==cn.lkx.kami.provider.ChannelOrderStatus.SUBMIT_UNKNOWN){
-            backoff(order,30,"Charles ????????????");return;
+    private void applyUpstream(Order order, cn.lkx.kami.provider.ChannelOrder upstream) {
+        if(upstream!=null && upstream.upstreamId()==null && upstream.status()!=null
+                && upstream.status()!=cn.lkx.kami.provider.ChannelOrderStatus.SUCCESS
+                && OrderStatus.valueOf(upstream.status().name()).isTerminal()){
+            markManual(order,"上游返回异常，请人工核验，禁止重复提交");return;
         }
-        if(order.getUpstreamOrderId()!=null && !order.getUpstreamOrderId().equals(upstream.upstreamId())){markManual(order,"???????");return;}
-        if(upstream.emailMasked()!=null && order.getEmailMasked()!=null && !upstream.emailMasked().equalsIgnoreCase(order.getEmailMasked())){markManual(order,"???????");return;}
-        repo.updateCharles(order.getId(),OrderStatus.valueOf(upstream.status().name()),upstream.upstreamId(),null);
+        if(upstream==null || upstream.status()==null || upstream.upstreamId()==null || upstream.status()==cn.lkx.kami.provider.ChannelOrderStatus.SUBMIT_UNKNOWN){
+            backoff(order,30,"尚未查到原单，继续回查");return;
+        }
+        if(order.getUpstreamOrderId()!=null && !order.getUpstreamOrderId().equals(upstream.upstreamId())){markManual(order,"上游订单编号不匹配，请人工核验");return;}
+        if(upstream.emailMasked()!=null && order.getEmailMasked()!=null && !upstream.emailMasked().equalsIgnoreCase(order.getEmailMasked())){markManual(order,"充值账号不匹配，请人工核验");return;}
+        var status=OrderStatus.valueOf(upstream.status().name());
+        if(status==OrderStatus.FAILED || status==OrderStatus.UPDATE_REQUIRED) status=OrderStatus.MANUAL_REVIEW;
+        if("easysub".equals(order.getProvider()))
+            repo.updateChannel(order.getId(),status,upstream.upstreamId(),null,"easysub");
+        else repo.updateCharles(order.getId(),status,upstream.upstreamId(),null);
     }
 
     private void backoff(Order order, int seconds, String message) {

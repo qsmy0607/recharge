@@ -1,0 +1,31 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>Codex 手机号接码 · 自助充值</title><link rel="stylesheet" href="/sms.css?v=chatgpt-brand"><script src="/sms.js?v=codex-phone-recharge" defer></script></head>
+<body><header class="top"><a class="brand" href="/"><span class="brand-icon">ChatGPT</span><span>自助充值</span></a><nav><a href="/">兑换</a><a aria-current="page" href="/sms">Codex 手机号接码</a></nav></header>
+<main>
+<section id="eligibility" class="panel eligibility"><h1>Codex 手机号接码</h1><p>本站充值成功赠送 1 次接码。同一号码不保证能再次接码。</p>
+<form id="verify"><label>邮箱<input id="email" type="email" autocomplete="email" required maxlength="254"></label><button>验证接码资格</button></form></section>
+<section id="occupiedPanel" class="panel eligibility" hidden>
+<h2>已有进行中的订单</h2>
+<p>请回到取号时使用的浏览器查看订单。如果原会话已丢失，可联系管理员核对订单状态。</p>
+<p id="occupiedFeedback" role="status"></p>
+<div class="order-actions"><button id="refreshOccupied" type="button">重新检查</button><button id="changeEmail" type="button">更换邮箱</button></div>
+</section>
+<section id="purchase" class="panel purchase" hidden><h2>开始接码</h2>
+<label for="service">服务</label>
+<div class="directory-picker"><input id="service" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="serviceOptions" autocomplete="off" placeholder="输入服务名称" required><button type="button" class="directory-toggle" id="serviceToggle" aria-label="展开服务列表" tabindex="-1">▾</button><ul id="serviceOptions" role="listbox" aria-label="服务" hidden></ul></div>
+<label for="country">国家或地区</label>
+<div class="directory-picker"><input id="country" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="countryOptions" autocomplete="off" placeholder="输入国家或地区名称" required><button type="button" class="directory-toggle" id="countryToggle" aria-label="展开国家或地区列表" tabindex="-1">▾</button><ul id="countryOptions" role="listbox" aria-label="国家或地区" hidden></ul></div><p id="catalogStatus" role="status"></p>
+<button id="retryCatalog" type="button" hidden>重新加载目录</button>
+<div class="offer-row"><div><strong id="serviceName"></strong><span id="stock"></span></div><button id="buy" disabled>确认接码</button></div>
+<p id="offer"></p><button id="quote" type="button">查询报价</button></section>
+<section id="orderPanel" class="panel order-panel" hidden><h2>接码订单</h2><div class="table-wrap"><table>
+<thead><tr><th>日期</th><th>国家</th><th>服务</th><th>号码</th><th>OTP 代码</th><th>价格</th><th>状态</th></tr></thead>
+<tbody><tr><td id="created">—</td><td id="orderCountry">—</td><td id="orderService">—</td>
+<td><strong id="phone">—</strong> <button class="mini" id="copyPhone" type="button">复制号码</button></td>
+<td><strong id="code">没有 OTP</strong> <button class="mini" id="copyCode" type="button">复制验证码</button></td>
+<td id="price">—</td><td><span id="orderState" class="status">—</span></td></tr></tbody></table></div>
+<p class="detail">北京时间 · 到期 <span id="expires">—</span> · 订单号 <span id="orderId">—</span></p>
+<p id="cancelCountdown" class="detail" hidden></p>
+<div class="order-actions"><button id="refresh" type="button">刷新状态</button><button id="finish" type="button" disabled>完成</button><button id="cancel" type="button">取消</button><button id="reactivate" type="button" hidden>原号二次接码</button></div><form id="reactivationForm" hidden><label>可用时长与上游报价<select id="reactivationOption" required></select></label><button type="submit">确认原号接码</button></form>
+</section>
+<p id="status" role="status"></p></main></body></html>

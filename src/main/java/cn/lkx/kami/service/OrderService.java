@@ -34,6 +34,8 @@ import java.util.Optional;
  */
 @Service
 public class OrderService {
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    private cn.lkx.kami.provider.EasySubClient easySub;
 
     private static final Logger log = LoggerFactory.getLogger(OrderService.class);
 
@@ -48,6 +50,7 @@ public class OrderService {
     @Autowired(required = false)
     private ChannelDetector detector;
     @Autowired private PlatformCards platformCards;
+    @Autowired(required=false) private RechargeHistory rechargeHistory;
     @Autowired private ChannelOrderService channelOrders;
     @Autowired(required=false) private cn.lkx.kami.provider.CharlesClient charles;
 
@@ -68,7 +71,7 @@ public class OrderService {
     public KamiDtos.Voucher queryCard(String rawCardCode) {
         String cardCode = normalizeCard(rawCardCode);
         // 通过 ChannelDetector 识别渠道，返回统一卡密信息
-        if (charles != null) {
+        if (platformCards != null) {
             var c = channelOrders.verifyCard("charles",cardCode);
             return new KamiDtos.Voucher(c.masked(), c.productName(), c.status());
         }
@@ -92,10 +95,10 @@ public class OrderService {
     public KamiDtos.Preview verifySession(String rawCardCode, String rawSession) {
         String cardCode = normalizeCard(rawCardCode);
         String session = normalizeSession(rawSession);
+        if(platformCards!=null){var preview=channelOrders.verifySession("charles",cardCode,session);return new KamiDtos.Preview(preview.email(),preview.accountId(),preview.planType(),null,true);}
+
+
         requireLimit(RateLimitRegistry.SESSION_VERIFY);
-        if(charles!=null){var preview=channelOrders.verifySession("charles",cardCode,session);return new KamiDtos.Preview(preview.email(),preview.accountId(),preview.planType(),null,true);}
-
-
         KamiDtos.SessionVerifyResp resp = client.verifySession(cardCode, session);
         if (resp.preview() == null) {
             throw new BizException(422, "Session 校验失败，请确认复制是否完整");
@@ -107,31 +110,53 @@ public class OrderService {
 
     // ---------------------------------------------------------------- 建单
 
-    public OrderView create(String rawCardCode,String rawSession){return platformCards.use(rawCardCode,raw->createMapped(raw,rawSession));}
-    private OrderView createMapped(String rawCardCode, String rawSession) {
+    public OrderView create(String rawCardCode,String rawSession) {
+        var checks = new java.util.HashMap<PlatformCards.MappedCard,cn.lkx.kami.provider.ChannelCard>();
+        java.util.function.Function<PlatformCards.MappedCard,cn.lkx.kami.provider.ChannelCard> verify =
+                card -> checks.computeIfAbsent(card, c -> channelOrders.verifyRawCard(c.provider(), c.upstreamCode()));
+        return RedemptionFifo.trace("create",()->platformCards.forRedemption(rawCardCode, verify,
+                card -> createMapped(card,rawSession,rawCardCode,verify)));
+    }
+
+    private OrderView createMapped(PlatformCards.MappedCard mapping, String rawSession, String platformCode,
+            java.util.function.Function<PlatformCards.MappedCard,cn.lkx.kami.provider.ChannelCard> verify) {
+        String provider=mapping.provider();
+        String rawCardCode=mapping.upstreamCode();
+        Integer usdValue=mapping.usdValue();
         String cardCode = normalizeCard(rawCardCode);
         String session = normalizeSession(rawSession);
         String cardHash = crypto.fingerprint(cardCode);
 
         Optional<Order> found = repo.findByCardHash(cardHash);
         if (found.isPresent()) {
-            if(!"charles".equalsIgnoreCase(found.get().getProvider())) throw new BizException(409,"??????????????????");
+            if(!provider.equalsIgnoreCase(found.get().getProvider())) throw new BizException(409,"Order channel mismatch");
             return toView(found.get());
         }
 
-        String provider = "charles";
-        if(charles==null) throw new BizException(503,"Charles ???");
-        var preview=charles.verifySession(cardCode,session);
-        var card=channelOrders.verifyRawCard("charles",cardCode);
+        if (usdValue == null || !java.util.Set.of(20,100,200,500).contains(usdValue))
+            throw new BizException(409, "套餐额度待核实，请联系客服");
+        var card=verify.apply(mapping);
         String productName=card.productName();
         String voucherStatus=card.status();
         if (!"available".equalsIgnoreCase(voucherStatus)) {
             throw new BizException(409, describeVoucherStatus(voucherStatus));
         }
 
+        ProductNames.checkDenomination(provider,productName,usdValue);
+        if ("charles".equals(provider)) productName=ProductNames.display(provider,productName);
+        cn.lkx.kami.provider.ChannelSession preview;
+        if("easysub".equals(provider)){
+            if(easySub==null)throw new BizException(503,"EasySub 渠道未启用");
+            if(easySub.query(cardCode,null).upstreamId()!=null)throw new BizException(409,"上游卡已有订单");
+            var prepared=easySub.prepare(cardCode,session);
+            preview=prepared.preview();
+            session=prepared.payload();
+        }else preview=channelOrders.verifyRawSession(provider,cardCode,session);
+        ChannelOrderService.checkExistingPlus(provider,rawSession,preview);
         Instant now = Instant.now();
         Order order = new Order();
         order.setProvider(provider);
+        order.setUsdValue(usdValue);
         order.setEmailMasked(preview.email());
         order.setOrderNo(Ids.newOrderNo());
         order.setCardHash(cardHash);
@@ -151,60 +176,10 @@ public class OrderService {
                     .orElseThrow(() -> new BizException(409, "订单创建冲突，请重试"));
         }
 
+        if(rechargeHistory!=null)rechargeHistory.created(order.getId(),platformCode,preview.email());
+
         log.info("建单 id={} provider={} status={}", order.getId(), provider, order.getStatus());
         return toView(order);
-    }
-
-    /**
-     * 同一张卡再次进来时的处理。
-     * 进行中的订单直接幂等返回；只有 FAILED 才允许重来，
-     * 而且重来之前必须先向上游确认卡密确实回到了 available。
-     */
-    private OrderView resumeExisting(Order order, String session) {
-        // 旧订单号仅约20位随机熵，必须凭卡密重新获取安全能力凭据。
-        if (order.getOrderNo().matches("L[0-9]{20}")) {
-            String replacement = Ids.newOrderNo();
-            if (repo.rotateOrderNo(order.getId(), order.getOrderNo(), replacement)) {
-                order.setOrderNo(replacement);
-            } else {
-                return resumeExisting(repo.findByCardHash(order.getCardHash()).orElseThrow(), session);
-            }
-        }
-        OrderStatus status = order.getStatus();
-
-        if (status == OrderStatus.SUCCESS) {
-            throw new BizException(409, "该卡密已完成兑换，请勿重复提交");
-        }
-        if (status == OrderStatus.MANUAL_REVIEW) {
-            throw new BizException(409, "该卡密订单正在人工核验中，请稍后查看");
-        }
-        if (status == OrderStatus.UPDATE_REQUIRED) {
-            throw new BizException(409, "该卡密需要更换，请联系管理员");
-        }
-        if (status != OrderStatus.FAILED) {
-            // 进行中：幂等返回原订单，不新建第二单
-            return toView(order);
-        }
-
-        // FAILED 才允许重来，且必须先向上游确认卡密确实回到了 available
-        String cardCode = crypto.decrypt(order.getCardEnc());
-        String voucherStatus;
-        if (detector != null) {
-            ChannelDetector.Detection d = detector.detect(cardCode);
-            voucherStatus = d.status();
-            if (!"available".equalsIgnoreCase(voucherStatus)) {
-                throw new BizException(409, describeVoucherStatus(voucherStatus));
-            }
-        } else {
-            KamiDtos.CardQueryResp card = queryCardWithLimit(cardCode);
-            voucherStatus = card.voucher() == null ? null : card.voucher().status();
-            if (card.order() != null || !"available".equalsIgnoreCase(voucherStatus)) {
-                throw new BizException(409, describeVoucherStatus(voucherStatus));
-            }
-        }
-        repo.resetForRetry(order.getId(), crypto.encrypt(session), Instant.now());
-        log.info("失败订单重置 id={}", order.getId());
-        return repo.findByOrderNo(order.getOrderNo()).map(this::toView).orElseThrow();
     }
 
     // ---------------------------------------------------------------- 查询
@@ -217,6 +192,7 @@ public class OrderService {
 
     public OrderView confirm(String orderNo, boolean accepted, String ackText) {
         Order order = load(orderNo);
+        if (!"kami".equalsIgnoreCase(order.getProvider())) throw new BizException(409,"This operation is only supported for Kami orders");
         if (order.getStatus() != OrderStatus.AWAITING_CONFIRMATION) {
             throw new BizException(409, "当前订单状态无需确认");
         }
@@ -254,6 +230,7 @@ public class OrderService {
 
     public OrderView queue(String orderNo, boolean enabled, boolean ackPaid) {
         Order order = load(orderNo);
+        if (!"kami".equalsIgnoreCase(order.getProvider())) throw new BizException(409,"This operation is only supported for Kami orders");
         if (order.getKamiOrderId() == null) {
             throw new BizException(409, "订单尚未提交，无法操作排队");
         }
@@ -292,11 +269,26 @@ public class OrderService {
 
         String provider = order.getProvider() == null ? "kami" : order.getProvider();
         String providerName = switch (provider) {
+            case "easysub" -> "EasySub";
             case "charles" -> "Charles";
             case "xiaoxin" -> "北辰(十二点醒)";
             default -> "plus-88";
         };
 
+        Integer usdValue = order.getUsdValue();
+        if (usdValue == null && platformCards != null && order.getCardHash() != null) {
+            usdValue = platformCards.denominationForOrder(order.getCardHash());
+        }
+        String cardMasked;
+        try {
+            String card=crypto.decrypt(order.getCardEnc());
+            cardMasked=card==null?"—":CardInventory.mask(card);
+        } catch(RuntimeException unavailable) {
+            cardMasked="—";
+        }
+        Instant completedAt=order.getStatus()==OrderStatus.SUCCESS
+                ?(rechargeHistory==null?order.getUpdatedAt():rechargeHistory.succeededAt(order.getId()).orElse(order.getUpdatedAt()))
+                :null;
         return new OrderView(
                 order.getOrderNo(),
                 order.getStatus().name(),
@@ -310,6 +302,9 @@ public class OrderService {
                 PublicMessages.clean(order.getLastError()),
                 order.getCreatedAt(),
                 order.getUpdatedAt(),
+                usdValue,
+                cardMasked,
+                completedAt,
                 provider,
                 providerName);
     }

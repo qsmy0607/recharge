@@ -13,6 +13,10 @@ public class KamiProperties {
     private String baseUrl = "https://kami.l-kx.cn";
     private Duration connectTimeout = Duration.ofSeconds(5);
     private Duration readTimeout = Duration.ofSeconds(15);
+    private String buyerSecret;
+    public String getBuyerSecret() { return buyerSecret; }
+    public void setBuyerSecret(String value) { buyerSecret = value; }
+
     private String dataKey;
     private String adminToken;
     private int sessionMaxBytes = 128 * 1024;

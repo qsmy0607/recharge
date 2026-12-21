@@ -89,7 +89,7 @@ public class PaymentSettings {
                 "LEFT JOIN payment_allocations a ON a.card_hash=i.card_hash " +
                 "LEFT JOIN payment_stock_exclusions x ON x.card_hash=i.card_hash " +
                 "WHERE " + filter + " AND o.id IS NULL AND m.email_enc IS NULL " +
-                "AND COALESCE(m.deleted,FALSE)=FALSE AND a.card_hash IS NULL AND x.card_hash IS NULL",
+                "AND NOT EXISTS(SELECT 1 FROM upstream_card_issues u WHERE u.inventory_id=i.id) AND COALESCE(m.deleted,FALSE)=FALSE AND a.card_hash IS NULL AND x.card_hash IS NULL",
                 Long.class, product);
         return count == null ? 0L : count;
     }

@@ -51,9 +51,10 @@ public class ShopAdminController {
     }
 
     @GetMapping("/orders")
-    public ApiResp<Map<String, Object>> orders(HttpServletRequest req) {
+    public ApiResp<Map<String, Object>> orders(HttpServletRequest req,
+            @RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "10") int pageSize) {
         auth(req, false);
-        return ApiResp.ok(shop.adminOrders());
+        return ApiResp.ok(shop.adminOrders(page, pageSize));
     }
 
     private static void auth(HttpServletRequest req, boolean write) {

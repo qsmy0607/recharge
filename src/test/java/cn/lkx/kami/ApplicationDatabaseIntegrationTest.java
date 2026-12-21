@@ -58,6 +58,53 @@ class ApplicationDatabaseIntegrationTest {
     @MockBean KamiClient client;
 
     @Test
+    void anonymousRedemptionSharesFailuresAndEscalatesAcrossRoutes() throws Exception {
+        var migration = new org.springframework.jdbc.datasource.init.ResourceDatabasePopulator(
+                new org.springframework.core.io.FileSystemResource("migrations/019-redemption-attempts.sql"));
+        migration.execute(dataSource);
+
+        String json = "{\"cardCode\":\"invalid card\",\"sessionJson\":\"{}\"}";
+        mvc.perform(redemptionPost("/api/cards/query", json))
+                .andExpect(status().isUnauthorized());
+        var issued = mvc.perform(redemptionPost("/api/redemption/visitor", "{}"))
+                .andExpect(status().isNoContent()).andReturn().getResponse().getHeader("Set-Cookie");
+        assertThat(issued).contains("HttpOnly").contains("SameSite=Strict");
+        var token = new jakarta.servlet.http.Cookie("recharge_visitor",
+                issued.substring(issued.indexOf('=') + 1, issued.indexOf(';')));
+        var endpoints = new String[]{"/api/cards/query", "/api/session/verify", "/api/orders",
+                "/api/channels/auto/cards/query", "/api/channels/auto/orders/query"};
+
+        for (int i = 0; i < endpoints.length; i++) {
+            mvc.perform(redemptionPost(endpoints[i], json).cookie(token))
+                    .andExpect(status().is(i < 4 ? 422 : 429));
+        }
+        mvc.perform(redemptionPost("/api/redemption/visitor", "{}").cookie(token))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header()
+                        .string("Set-Cookie", containsString(token.getValue())));
+        mvc.perform(redemptionPost("/api/cards/query", json).cookie(token))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header()
+                        .exists("Retry-After"));
+
+        new org.springframework.jdbc.core.JdbcTemplate(dataSource).update(
+                "UPDATE redemption_visitors SET blocked_until=0 WHERE token_hash=?",
+                crypto.fingerprint(token.getValue()));
+        for (int i = 0; i < 4; i++) {
+            mvc.perform(redemptionPost(endpoints[i], json).cookie(token)).andExpect(status().is(422));
+        }
+        mvc.perform(redemptionPost(endpoints[4], json).cookie(token))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header()
+                        .string("Retry-After", "1800"));
+    }
+
+    private static org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder redemptionPost(
+            String path, String json) {
+        return org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(path)
+                .contentType("application/json").content(json);
+    }
+
+    @Test
     void homeAndCommittedSubmissionLifecycleUseOnlyTestDatabase() throws Exception {
         assertThat(context.containsBean(SCHEDULING_PROCESSOR)).isFalse();
         try (Connection connection = dataSource.getConnection()) {
@@ -113,7 +160,7 @@ class ApplicationDatabaseIntegrationTest {
                 .isEqualTo(order.getSessionEnc());
 
         updater.apply(unknown, new KamiDtos.Order(123L, "test-upstream-order", "success",
-                "t***@example.test", null, null, null, null, null));
+                "t***@example.test", null, null, null, null, null, null));
         Order completed = repo.findByOrderNo(order.getOrderNo()).orElseThrow();
         assertThat(completed.getStatus()).isEqualTo(OrderStatus.SUCCESS);
         assertThat(completed.getKamiOrderId()).isEqualTo(123L);

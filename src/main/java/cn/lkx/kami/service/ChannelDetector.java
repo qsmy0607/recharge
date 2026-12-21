@@ -23,6 +23,8 @@ import java.util.Objects;
  */
 @Service
 public class ChannelDetector {
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    private cn.lkx.kami.provider.EasySubClient easySub;
     private static final Logger log = LoggerFactory.getLogger(ChannelDetector.class);
 
     private final KamiClient kami;
@@ -98,6 +100,11 @@ public class ChannelDetector {
         return switch (channel) {
             case "kami" -> validateKami(cardCode, source);
             case "xiaoxin" -> validateXiaoxin(cardCode, source);
+            case "easysub" -> {
+                if(easySub==null)throw new BizException(503,"EasySub 渠道未启用");
+                var card=easySub.stock(List.of(cardCode)).get(0);
+                yield new Detection(channel,"EasySub",CardInventory.mask(cardCode),card.productName(),card.status(),source);
+            }
             case "charles" -> validateCharles(cardCode, source);
             default -> throw new BizException(422, "未知渠道: " + channel);
         };

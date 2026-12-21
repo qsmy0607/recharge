@@ -1,39 +1,181 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>自助充值 · 卡密查询</title><style>
-:root{font-family:Inter,"Microsoft YaHei",system-ui,sans-serif;color:#263247;background:#f2f5fb}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0,#fff 0,#f1f4fb 55%,#e9eef8 100%)}.shell{max-width:940px;margin:0 auto;padding:24px 28px 60px}.top{height:58px;display:flex;align-items:center;justify-content:space-between}.brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:18px;color:#17233a}.logo{width:35px;height:35px;border-radius:9px;background:linear-gradient(135deg,#7b86ff,#4d55df);display:grid;place-items:center;color:#fff;font-size:25px;box-shadow:0 8px 18px #6571e64d}.nav{display:flex;gap:4px;padding:5px;background:#fff;border-radius:28px;box-shadow:0 10px 30px #7283b329}.nav button{border:0;background:transparent;color:#66738b;font-weight:600;padding:10px 20px;border-radius:22px}.nav button.active{background:#5870ef;color:#fff;box-shadow:0 7px 14px #5870ef4d}.card{margin-top:10px;background:#fff;border:1px solid #d8ddf5;border-left:2px solid #c6b6ff;border-radius:30px;padding:34px 30px 32px;box-shadow:0 18px 45px #7082b326;min-height:370px}.title{text-align:center;margin:0;font-size:27px}.subtitle{text-align:center;color:#73809a;margin:7px 0 26px;font-size:14px}.field{max-width:790px;margin:0 auto}.field label{display:block;color:#66738b;font-weight:600;margin:0 0 8px}.text-input{width:100%;height:44px;margin:8px 0 14px;border:1px solid #dde3ef;border-radius:12px;padding:0 12px;color:#40506b;font:15px inherit}.redeem-panel{margin-top:22px;padding:24px;border-radius:22px;background:#f8f9fd}.redeem-panel h2{margin:0;text-align:center}.redeem-panel label{display:block;margin-top:16px;color:#66738b;font-weight:600}.small{width:auto!important;height:42px!important;padding:0 20px!important}.confirm-row{display:flex!important;gap:8px;align-items:center}.field select{width:100%;height:44px;margin-bottom:14px;border:1px solid #dde3ef;border-radius:12px;padding:0 12px;color:#40506b;background:#fff;font:15px inherit}.field textarea{width:100%;height:104px;resize:vertical;border:1px solid #dde3ef;border-radius:17px;padding:14px 16px;font:15px/1.7 inherit;color:#40506b;outline:0}.field textarea:focus{border-color:#9cafff;box-shadow:0 0 0 4px #9cafff24}.hint{color:#9aa7be;font-size:14px;margin-top:8px}.actions{display:flex;justify-content:flex-end;margin-top:28px}.primary{border:0;border-radius:16px;width:78px;height:48px;padding:0;background:linear-gradient(135deg,#858eff 0%,#4678ed 100%);color:#fff;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 10px 22px #5c78ed59;transition:transform .15s,box-shadow .15s}.primary:hover{transform:translateY(-1px);box-shadow:0 13px 25px #5c78ed66}.primary:disabled{opacity:.55}.result{max-width:790px;margin:20px auto 0;padding:14px 17px;border-radius:14px;background:#f5f7fc;color:#52627d;white-space:pre-wrap}.error{color:#bd4d5b;background:#fff0f2}@media(max-width:640px){.shell{padding:15px}.nav button{padding:9px 11px}.card{padding:28px 18px;border-radius:24px}.title{font-size:24px}}.success-banner{display:flex;justify-content:space-between;align-items:center;background:#e3f8f1;border:1px solid #a9ead5;border-radius:14px;padding:12px 16px;color:#087b5b;margin:16px 0}.success-banner b{background:#5d6cf1;color:#fff;border-radius:12px;padding:5px 10px;font-size:12px}.instructions{border:1px solid #e3e9f2;border-radius:14px;padding:12px 16px;color:#62718c;font-size:13px;margin:16px 0}.instructions p{margin:7px 0}.instructions a{color:#5270e8;text-decoration:none;font-weight:600}.instructions a:hover{text-decoration:underline}.redeem-panel{padding:34px 32px;background:#fff;border:1px solid #d8ddf5;border-left:2px solid #c6b6ff;border-radius:30px;box-shadow:0 18px 45px #7082b326}.redeem-title{text-align:center;margin:0;font-size:26px}.redeem-title span{color:#5870ef}.redeem-subtitle{text-align:center;color:#73809a;margin:7px 0 28px}.steps{display:flex;align-items:center;gap:12px;margin:0 0 28px}.step{display:flex;align-items:center;gap:7px;color:#9aa7be;white-space:nowrap}.step b{width:30px;height:30px;border:1px solid #dce3ef;border-radius:50%;display:grid;place-items:center}.step.active{color:#263247}.step.active b{background:#5870ef;color:#fff;border-color:#5870ef;box-shadow:0 6px 14px #5870ef55}.steps i{height:2px;flex:1;background:#e4e9f2}.redeem-panel label{display:block;color:#66738b;font-weight:600;margin:16px 0 8px}.paste-input{display:flex;border:1px solid #dde3ef;border-radius:16px;overflow:hidden}.paste-input:focus-within{border-color:#7d91ff;box-shadow:0 0 0 4px #9cafff24}.paste-input input{flex:1;border:0;padding:14px 16px;font:15px inherit;outline:0}.paste-input button{border:0;background:#fff;color:#66738b;padding:0 16px}.continue{display:block;margin:24px 0 0 auto;width:auto!important;padding:0 24px!important}.session-step textarea{min-height:120px}[hidden]{display:none!important}#sessionStep textarea{display:block;width:100%;min-height:145px;resize:vertical;border:1px solid #dbe3ef;border-radius:16px;padding:14px 16px;font:15px/1.7 inherit;color:#40506b;background:#fff;outline:0}#sessionStep textarea:focus{border-color:#7d91ff;box-shadow:0 0 0 4px #9cafff24}#sessionStep .small{display:block;margin:12px 0 0 auto}#sessionStep .confirm-row{margin-top:18px}#progressPanel{text-align:center;padding:12px 0}#progressPanel h2{margin:24px 0 12px;font-size:24px}#progressNo,#progressMessage{color:#7e91ac;font-size:14px;overflow-wrap:anywhere}.progress-icon{height:120px;width:120px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font-size:72px}.progress-icon.loading{border:7px solid #d8eaff;border-right-color:#287fff;animation:spin 1s linear infinite}.progress-icon.success{border:7px solid #daf5e5;color:#26cb5d}.progress-icon.stopped{border:7px solid #ffe6c4;color:#a86b21}.progress-steps{margin:30px 0;color:#5370ed}.progress-details{border:1px solid #e4e9f2;border-radius:18px;padding:22px 16px;display:grid;grid-template-columns:100px 1fr;gap:18px;text-align:left}.progress-details dt{color:#7e91ac}.progress-details dd{margin:0;text-align:right;overflow-wrap:anywhere}#newOrder{background:white;border:1px solid #e4e9f2;border-radius:16px;padding:14px 24px;color:#40506b;cursor:pointer}@keyframes spin{to{transform:rotate(360deg)}}#sessionState{color:#17233a}#sessionState .verified-email{color:#00865d;font-weight:600}#sessionState .plan-free{color:#00865d;font-weight:600}#sessionState .plan-plus{color:#c47800;font-weight:600}#sessionState.session-error{color:#bd3545}.step.done{color:#263247}.step.done b{background:#5870ef;color:#fff;border-color:#5870ef;box-shadow:0 6px 14px #5870ef55}.step.done b::after{content:'✓'}#confirmStep{margin-top:18px}#confirmStep .confirm-table{width:100%;border-collapse:collapse;margin:18px 0 24px}#confirmStep .confirm-table td{padding:13px 0;border-bottom:1px solid #edf0f7;font-size:14px}#confirmStep .confirm-table td:first-child{color:#66738b;width:90px}#confirmStep .confirm-table td:last-child{text-align:right;color:#263247;font-weight:600;overflow-wrap:anywhere}#confirmStep .confirm-actions{display:flex;justify-content:space-between;align-items:center;margin-top:8px}#confirmStep .confirm-back{border:1px solid #d8ddf5;background:#fff;color:#66738b;border-radius:14px;padding:12px 22px;font-size:14px;font-weight:600;cursor:pointer}#confirmStep p.confirm-hint{font-size:13px;color:#9aa7be;margin:0 0 20px}.session-file-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0}.session-file-tools button,.copy-account{border:1px solid #dce2f4;border-radius:10px;background:#f1f3ff;color:#4c58bb;padding:9px 14px;cursor:pointer}.session-file-tools span{font-size:12px;color:#64718a}.file-import-note{font-size:13px;color:#4b5e7b}.copy-account{margin:0 0 12px}#sessionStep select{max-width:100%;padding:10px;border:1px solid #dce2f4;border-radius:10px}@media(max-width:540px){.top{height:auto;gap:14px;flex-wrap:wrap;margin-bottom:18px}.nav{max-width:100%;flex-wrap:wrap}.nav button{padding:9px 10px}}#shopRow{display:flex;align-items:center;justify-content:flex-end;gap:20px;margin:24px 0 8px}#shopHint{font-size:13px;color:#7487a5}#openShop{min-width:160px;height:46px;border:0;border-radius:14px;background:linear-gradient(110deg,#6942e9,#3e55ed);color:white;font:600 14px system-ui;cursor:pointer;padding:0 22px;box-shadow:0 9px 20px #6558db22}#shopMsg{font-size:13px;color:#627695}#openShop:focus-visible{outline:3px solid #b0a6ff;outline-offset:3px}@media(max-width:540px){#shopRow{gap:12px}#openShop{min-width:140px}} .lookup-tabs{display:flex;gap:8px;margin:22px 0}.lookup-tabs button{border:1px solid #e0e3f7;background:white;border-radius:12px;padding:10px 15px;color:#657493}.lookup-tabs button.selected{background:#efedff;color:#6854ed;border-color:#d4cfff}.field #cards{height:58px;min-height:58px;font:15px/1.7 system-ui;resize:vertical}.field #cards.batch-input{height:145px}.tutorial-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.tutorial-heading h2{font-size:21px;margin:0}.tutorial-heading span{background:#eef1fa;color:#7288a8;border-radius:6px;font-size:12px;padding:6px 9px}.tutorial-item{display:flex;gap:16px;border:1px solid #e0e3f7;background:#f8f9ff;border-radius:18px;padding:22px;margin-top:14px}.tutorial-item>b{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#6b60ff;color:white;flex-shrink:0}.tutorial-item h3{font-size:15px;margin:0 0 8px}.tutorial-item p{font-size:13px;color:#7185a6;line-height:1.9;margin:0}.tutorial-item a{color:#6854ed;font-weight:600}.nav{flex-wrap:wrap}.top{height:auto;min-height:58px;gap:12px;flex-wrap:wrap}.redeem-card-row{display:flex;align-items:stretch;gap:16px}.redeem-card-row .paste-input{flex:1;min-width:0;height:50px}.redeem-card-row .paste-input input{min-width:0;width:100%}.redeem-card-row #verifyCardBtn{flex:0 0 160px;width:160px!important;height:50px;margin:0;padding:0 18px!important;white-space:nowrap}.redeem-card-row .paste-input button{white-space:nowrap}#cardHint{margin:10px 0 0}#shopRow{margin-top:22px;margin-bottom:8px}@media(max-width:540px){.redeem-card-row{gap:10px}.redeem-card-row #verifyCardBtn{flex-basis:120px;width:120px!important;padding:0 8px!important;font-size:13px}.redeem-card-row .paste-input input{padding:12px;font-size:13px}.redeem-card-row .paste-input button{padding:0 9px;font-size:12px}}.contact-footer{text-align:center;margin-top:clamp(38px,8vw,90px);color:#52647f;font-size:14px;overflow-wrap:anywhere}.contact-footer a{margin-left:6px;color:#465bd0;text-underline-offset:3px}</style></head><body><div class="shell"><header class="top"><div class="brand"><span class="logo">ϟ</span><span>自助充值</span></div><nav class="nav"><button id="redeemNav" class="active">兑换</button><button id="batchNav" hidden>批量充值</button><button id="queryNav">订单查询</button><button id="tutorialNav" type="button">使用教程</button></nav></header><main class="card"><h1 class="title">订单查询</h1><p class="subtitle">输入平台卡密或本地订单号，查看充值进度与结果</p><div class="field"><div class="lookup-tabs"><button type="button" id="singleLookup" class="selected">单个查询</button><button type="button" id="batchLookup">批量查询</button></div><label for="cards">平台卡密 / 本地订单号</label><textarea id="cards" rows="1" maxlength="20000" placeholder="输入平台卡密或本地订单号"></textarea><div class="hint" id="count">0 个卡密</div><div class="actions"><button class="primary" id="query">查询</button></div><div id="result" class="result" hidden></div></div><section id="redeemPanel" class="redeem-panel"><h1 class="redeem-title">自助充值 <span>ChatGPT</span></h1><p class="redeem-subtitle">验证卡密并核对账号，确认后完成兑换</p><div class="steps"><div class="step active"><b>1</b><strong>验证卡密</strong></div><i></i><div class="step"><b>2</b><strong>粘贴 Session</strong></div><i></i><div class="step"><b>3</b><strong>确认兑换</strong></div></div><div id="cardStage"><label for="redeemCard">充值卡密</label><div class="redeem-card-row"><div class="paste-input"><input id="redeemCard" maxlength="64" placeholder="粘贴或输入充值卡密"><button id="pasteCard" type="button">⎘ 粘贴</button></div><button id="verifyCardBtn" class="primary continue" type="button">验证并继续　→</button></div><p id="cardHint" class="hint">输入你购买的充值卡密，验证后继续。</p><div id="cardSuccess" class="success-banner" hidden><span>✓　卡密有效</span><b>ChatGPT Plus</b></div></div><div id="sessionStep" hidden><div class="instructions"><p>❶　在浏览器登录要充值的 ChatGPT 账号</p><p>❷　打开 <a href="https://chatgpt.com/api/auth/session" target="_blank" rel="noopener noreferrer">Session 页面</a>，全选并复制页面上的全部内容</p><p>❸　回到这里，粘贴到下方输入框</p></div><label for="sessionJson">ChatGPT Session</label><textarea id="sessionJson" placeholder="粘贴完整 Session JSON"></textarea><button id="verifySessionBtn" class="primary small" type="button" disabled>验证账号</button><p id="sessionState" class="hint"></p><label class="confirm-row"><input id="accountOk" type="checkbox" disabled> 我已确认账号信息正确</label><button id="submitOrderBtn" class="primary continue" type="button" disabled>确认兑换　→</button><pre id="orderState" class="result" hidden></pre></div><div id="confirmStep" hidden><table class="confirm-table"><tr><td>套餐</td><td id="confirmProduct"></td></tr><tr><td>充值账号</td><td id="confirmEmail"></td></tr><tr><td>卡密</td><td id="confirmCard"></td></tr><tr><td>预计耗时</td><td>1 ~ 3 分钟</td></tr></table><p class="confirm-hint">请核对充值账号，提交后即开始充值并实时展示进度。</p><div class="confirm-actions"><button class="confirm-back" id="confirmBackBtn" type="button">← 上一步</button><button class="primary" id="confirmSubmitBtn" type="button">确认兑换</button></div></div></section></main><footer class="contact-footer">联系我们：<a href="mailto:xxsg2024@126.com">xxsg2024@126.com</a></footer></div><script>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><title>自助充值 · 卡密查询</title><style>
+:root{font-family:Inter,"Microsoft YaHei",system-ui,sans-serif;color:#263247;background:#f2f5fb}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0,#fff 0,#f1f4fb 55%,#e9eef8 100%)}.shell{max-width:940px;margin:0 auto;padding:24px 28px 60px}.top{height:58px;display:flex;align-items:center;justify-content:space-between}.brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:18px;color:#17233a}.logo{width:35px;height:35px;border-radius:9px;background:linear-gradient(135deg,#7b86ff,#4d55df);display:grid;place-items:center;color:#fff;font-size:25px;box-shadow:0 8px 18px #6571e64d}.nav{display:flex;gap:4px;padding:5px;background:#fff;border-radius:28px;box-shadow:0 10px 30px #7283b329}.nav button{border:0;background:transparent;color:#66738b;font-weight:600;padding:10px 20px;border-radius:22px}.nav button.active{background:#5870ef;color:#fff;box-shadow:0 7px 14px #5870ef4d}.card{margin-top:10px;background:#fff;border:1px solid #d8ddf5;border-left:2px solid #c6b6ff;border-radius:30px;padding:34px 30px 32px;box-shadow:0 18px 45px #7082b326;min-height:370px}.title{text-align:center;margin:0;font-size:27px}.subtitle{text-align:center;color:#73809a;margin:7px 0 26px;font-size:14px}.field{max-width:790px;margin:0 auto}.field label{display:block;color:#66738b;font-weight:600;margin:0 0 8px}.text-input{width:100%;height:44px;margin:8px 0 14px;border:1px solid #dde3ef;border-radius:12px;padding:0 12px;color:#40506b;font:15px inherit}.redeem-panel{margin-top:22px;padding:24px;border-radius:22px;background:#f8f9fd}.redeem-panel h2{margin:0;text-align:center}.redeem-panel label{display:block;margin-top:16px;color:#66738b;font-weight:600}.small{width:auto!important;height:42px!important;padding:0 20px!important}.confirm-row{display:flex!important;gap:8px;align-items:center}.field select{width:100%;height:44px;margin-bottom:14px;border:1px solid #dde3ef;border-radius:12px;padding:0 12px;color:#40506b;background:#fff;font:15px inherit}.field textarea{width:100%;height:104px;resize:vertical;border:1px solid #dde3ef;border-radius:17px;padding:14px 16px;font:15px/1.7 inherit;color:#40506b;outline:0}.field textarea:focus{border-color:#9cafff;box-shadow:0 0 0 4px #9cafff24}.hint{color:#9aa7be;font-size:14px;margin-top:8px}.actions{display:flex;justify-content:flex-end;margin-top:28px}.primary{border:0;border-radius:16px;width:78px;height:48px;padding:0;background:linear-gradient(135deg,#858eff 0%,#4678ed 100%);color:#fff;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 10px 22px #5c78ed59;transition:transform .15s,box-shadow .15s}.primary:hover{transform:translateY(-1px);box-shadow:0 13px 25px #5c78ed66}.primary:disabled{opacity:.55}.result{max-width:790px;margin:20px auto 0;padding:14px 17px;border-radius:14px;background:#f5f7fc;color:#52627d;white-space:pre-wrap}.error{color:#bd4d5b;background:#fff0f2}@media(max-width:640px){.shell{padding:15px}.nav button{padding:9px 11px}.card{padding:28px 18px;border-radius:24px}.title{font-size:24px}}.success-banner{display:flex;justify-content:space-between;align-items:center;background:#e3f8f1;border:1px solid #a9ead5;border-radius:14px;padding:12px 16px;color:#087b5b;margin:16px 0}.success-banner b{background:#5d6cf1;color:#fff;border-radius:12px;padding:5px 10px;font-size:12px}.instructions{border:1px solid #e3e9f2;border-radius:14px;padding:12px 16px;color:#62718c;font-size:13px;margin:16px 0}.instructions p{margin:7px 0}.instructions a{color:#5270e8;text-decoration:none;font-weight:600}.instructions a:hover{text-decoration:underline}.redeem-panel{position:relative;padding:34px 32px;background:#fff;border:1px solid #d8ddf5;border-left:2px solid #c6b6ff;border-radius:30px;box-shadow:0 18px 45px #7082b326}.payment-recovery-link{position:absolute;right:32px;top:16px;font-size:11px;line-height:18px;color:#8b97ae}.payment-recovery-link:hover,.payment-recovery-link:focus-visible{color:#5870ef}@media(max-width:640px){.payment-recovery-link{position:static;display:block;width:fit-content;margin:0 0 8px auto}}.redeem-title{text-align:center;margin:0;font-size:26px}.redeem-title span{color:#5870ef}.redeem-subtitle{text-align:center;color:#73809a;margin:7px 0 28px}.steps{display:flex;align-items:center;gap:12px;margin:0 0 28px}.step{display:flex;align-items:center;gap:7px;color:#9aa7be;white-space:nowrap}.step b{width:30px;height:30px;border:1px solid #dce3ef;border-radius:50%;display:grid;place-items:center}.step.active{color:#263247}.step.active b{background:#5870ef;color:#fff;border-color:#5870ef;box-shadow:0 6px 14px #5870ef55}.steps i{height:2px;flex:1;background:#e4e9f2}.redeem-panel label{display:block;color:#66738b;font-weight:600;margin:16px 0 8px}.paste-input{display:flex;border:1px solid #dde3ef;border-radius:16px;overflow:hidden}.paste-input:focus-within{border-color:#7d91ff;box-shadow:0 0 0 4px #9cafff24}.paste-input input{flex:1;border:0;padding:14px 16px;font:15px inherit;outline:0}.paste-input button{border:0;background:#fff;color:#66738b;padding:0 16px}.continue{display:block;margin:24px 0 0 auto;width:auto!important;padding:0 24px!important}.session-step textarea{min-height:120px}[hidden]{display:none!important}#sessionStep textarea{display:block;width:100%;min-height:145px;resize:vertical;border:1px solid #dbe3ef;border-radius:16px;padding:14px 16px;font:15px/1.7 inherit;color:#40506b;background:#fff;outline:0}#sessionStep textarea:focus{border-color:#7d91ff;box-shadow:0 0 0 4px #9cafff24}#sessionStep .small{display:block;margin:12px 0 0 auto}#sessionStep .confirm-row{margin-top:18px}#progressPanel{text-align:center;padding:12px 0}#progressPanel h2{margin:24px 0 12px;font-size:24px}#progressNo,#progressMessage{color:#7e91ac;font-size:14px;overflow-wrap:anywhere}.progress-icon{height:120px;width:120px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font-size:72px}.progress-icon.loading{border:7px solid #d8eaff;border-right-color:#287fff;animation:spin 1s linear infinite}.progress-icon.success{border:7px solid #daf5e5;color:#26cb5d}.progress-icon.stopped{border:7px solid #ffe6c4;color:#a86b21}.progress-steps{margin:30px 0;color:#5370ed}.progress-details{border:1px solid #e4e9f2;border-radius:18px;padding:22px 16px;display:grid;grid-template-columns:100px 1fr;gap:18px;text-align:left}.progress-details dt{color:#7e91ac}.progress-details dd{margin:0;text-align:right;overflow-wrap:anywhere}#newOrder{background:white;border:1px solid #e4e9f2;border-radius:16px;padding:14px 24px;color:#40506b;cursor:pointer}@keyframes spin{to{transform:rotate(360deg)}}#sessionState{color:#17233a}#sessionState .verified-email{color:#00865d;font-weight:600}#sessionState .plan-free{color:#00865d;font-weight:600}#sessionState .plan-plus{color:#c47800;font-weight:600}#sessionState.session-error{color:#bd3545}.step.done{color:#263247}.step.done b{background:#5870ef;color:#fff;border-color:#5870ef;box-shadow:0 6px 14px #5870ef55}.step.done b::after{content:'✓'}#confirmStep{margin-top:18px}#confirmStep .confirm-table{width:100%;border-collapse:collapse;margin:18px 0 24px}#confirmStep .confirm-table td{padding:13px 0;border-bottom:1px solid #edf0f7;font-size:14px}#confirmStep .confirm-table td:first-child{color:#66738b;width:90px}#confirmStep .confirm-table td:last-child{text-align:right;color:#263247;font-weight:600;overflow-wrap:anywhere}#confirmStep .confirm-actions{display:flex;justify-content:space-between;align-items:center;margin-top:8px}#confirmStep .confirm-back{border:1px solid #d8ddf5;background:#fff;color:#66738b;border-radius:14px;padding:12px 22px;font-size:14px;font-weight:600;cursor:pointer}#confirmStep p.confirm-hint{font-size:13px;color:#9aa7be;margin:0 0 20px}.session-file-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0}.session-file-tools button,.copy-account{border:1px solid #dce2f4;border-radius:10px;background:#f1f3ff;color:#4c58bb;padding:9px 14px;cursor:pointer}.session-file-tools span{font-size:12px;color:#64718a}.file-import-note{font-size:13px;color:#4b5e7b}.copy-account{margin:0 0 12px}#sessionStep select{max-width:100%;padding:10px;border:1px solid #dce2f4;border-radius:10px}@media(max-width:540px){.top{height:auto;gap:14px;flex-wrap:wrap;margin-bottom:18px}.nav{max-width:100%;flex-wrap:wrap}.nav button{padding:9px 10px}}#shopRow{display:flex;align-items:center;justify-content:flex-end;gap:20px;margin:24px 0 8px}#shopHint{font-size:13px;color:#7487a5}#openShop{min-width:160px;height:46px;border:0;border-radius:14px;background:linear-gradient(110deg,#6942e9,#3e55ed);color:white;font:600 14px system-ui;cursor:pointer;padding:0 22px;box-shadow:0 9px 20px #6558db22}#shopMsg{font-size:13px;color:#627695}#openShop:focus-visible{outline:3px solid #b0a6ff;outline-offset:3px}@media(max-width:540px){#shopRow{gap:12px}#openShop{min-width:140px}} .lookup-tabs{display:flex;gap:8px;margin:22px 0}.lookup-tabs button{border:1px solid #e0e3f7;background:white;border-radius:12px;padding:10px 15px;color:#657493}.lookup-tabs button.selected{background:#efedff;color:#6854ed;border-color:#d4cfff}.field #cards{height:58px;min-height:58px;font:15px/1.7 system-ui;resize:vertical}.field #cards.batch-input{height:145px}.tutorial-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.tutorial-heading h2{font-size:21px;margin:0}.tutorial-heading span{background:#eef1fa;color:#7288a8;border-radius:6px;font-size:12px;padding:6px 9px}.tutorial-item{display:flex;gap:16px;border:1px solid #e0e3f7;background:#f8f9ff;border-radius:18px;padding:22px;margin-top:14px}.tutorial-item>b{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#6b60ff;color:white;flex-shrink:0}.tutorial-item h3{font-size:15px;margin:0 0 8px}.tutorial-item p{font-size:13px;color:#7185a6;line-height:1.9;margin:0}.tutorial-item a{color:#6854ed;font-weight:600}.nav{flex-wrap:wrap}.top{height:auto;min-height:58px;gap:12px;flex-wrap:wrap}.redeem-card-row{display:flex;align-items:stretch;gap:16px}.redeem-card-row .paste-input{flex:1;min-width:0;height:50px}.redeem-card-row .paste-input input{min-width:0;width:100%}.redeem-card-row #verifyCardBtn{flex:0 0 160px;width:160px!important;height:50px;margin:0;padding:0 18px!important;white-space:nowrap}.redeem-card-row .paste-input button{white-space:nowrap}#cardHint{margin:10px 0 0}#shopRow{margin-top:22px;margin-bottom:8px}@media(max-width:540px){.redeem-card-row{gap:10px}.redeem-card-row #verifyCardBtn{flex-basis:120px;width:120px!important;padding:0 8px!important;font-size:13px}.redeem-card-row .paste-input input{padding:12px;font-size:13px}.redeem-card-row .paste-input button{padding:0 9px;font-size:12px}}</style><style>.illustrated-guide{margin-top:20px;padding:20px;border:1px solid #e0e6f5;border-radius:18px;background:#f8faff}.illustrated-heading{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:18px}.illustrated-heading h3{font-size:16px;margin:0}.illustrated-heading p,.illustrated-grid figcaption p{font-size:12px;line-height:1.9;color:#7487a5;margin:8px 0}.illustrated-grid{display:grid;grid-template-columns:minmax(0,1fr) 38px minmax(0,1fr);gap:16px;align-items:center}.illustrated-grid figure{min-width:0;margin:0;padding:14px;background:#fff;border:1px solid #dfe5f5;border-radius:16px;box-shadow:0 5px 18px #6074a30a}.illustrated-grid strong{font-size:13px;display:flex;align-items:center;gap:8px}.illustrated-grid i{font-style:normal;display:grid;place-items:center;width:23px;height:23px;border-radius:50%;color:#fff;background:#4b83ff}.tutorial-arrow{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#4b83ff;color:white;font-size:25px}.tutorial-image{display:block;width:100%;padding:0!important;border:1px solid #e0e5f3!important;border-radius:8px;background:white;cursor:zoom-in;overflow:hidden}.tutorial-image img{display:block;width:100%;height:auto}.tutorial-image:focus-visible{outline:3px solid #655fff;outline-offset:4px}.tutorial-lightbox{width:min(1400px,96vw);max-width:96vw;max-height:94vh;padding:16px;border:1px solid #dfe5f5;border-radius:16px;background:#fff;color:#34435d}.tutorial-lightbox::backdrop{background:#14213dcc}.tutorial-lightbox header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:12px}.tutorial-lightbox button{border:0;border-radius:8px;padding:9px 14px;cursor:pointer;background:#eef1ff;color:#4859bd}.tutorial-lightbox img{display:block;width:100%;height:auto}.tutorial-lightbox[open]{overflow:auto}@media(max-width:680px){.illustrated-guide{padding:14px}.illustrated-heading{display:block}.illustrated-grid{grid-template-columns:minmax(0,1fr);gap:14px}.tutorial-arrow{transform:rotate(90deg);justify-self:center}.illustrated-grid figure{padding:12px}}</style><style>#cardHint.card-used-warning{color:#dc2626!important;font-weight:700!important}</style><style>.progress-steps{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}.progress-stage{display:inline-flex;align-items:center;gap:6px;color:#9aa7be;font-size:14px}.progress-stage b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1px solid currentColor;font-size:12px}.progress-stage.done{color:#00865d}.progress-stage.current{color:#4678ed;font-weight:600}.progress-stage.current b{background:#edf3ff}.progress-stage.warning{color:#a86b21;font-weight:600}.progress-stage.failed{color:#bd3545;font-weight:600}.progress-link{width:22px;height:2px;background:#e4e9f2}.progress-link.done{background:#00865d}@media(max-width:480px){.progress-steps{gap:5px}.progress-link{width:10px}.progress-stage{font-size:12px;gap:4px}}</style><style>.brand .logo{width:auto;min-width:82px;padding:0 10px;font-size:16px;font-weight:700;letter-spacing:-.3px;flex-shrink:0}</style><style>#redeemCard::placeholder{color:#b5b5b5;opacity:1}</style><style>
+#contactPanel{text-align:center}
+#contactPanel h2{font-size:24px;margin:0 0 24px}
+.support-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.support-grid article{border:1px solid #dfe5fa;background:#f7f9ff;border-radius:20px;padding:26px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.support-grid article:first-child{background:#f5fcf9;border-color:#d8eee4}
+.support-grid h3{display:flex;align-items:center;gap:9px;font-size:18px;margin:0 0 14px}
+.support-grid img{width:180px;height:180px;object-fit:contain;background:white;border-radius:12px;padding:8px}
+.support-grid p{font-size:14px;color:#586780;margin:12px 0 0}
+.support-grid a{color:#394fc2;font-size:18px;overflow-wrap:anywhere;margin:8px 0 22px;text-underline-offset:5px}
+#copySupport{background:#5067e5;border:0;color:white;border-radius:12px;padding:11px 26px;font-weight:600;cursor:pointer}
+#copySupport:hover{background:#4055cc}
+@media(max-width:640px){
+.support-grid{grid-template-columns:1fr;gap:12px}
+.support-grid article{padding:20px 8px}
+.top .nav{width:100%;justify-content:space-between;gap:0;flex-wrap:nowrap}
+.top .nav button{font-size:clamp(12px,3.45vw,15px);padding:10px 1.1vw;flex:auto}
+}
+</style></head><body><div class="shell"><header class="top"><div class="brand"><span class="logo">ChatGPT</span><span>自助充值</span></div><nav class="nav"><button id="redeemNav" class="active">兑换</button><button type="button" id="smsNav">接码</button><button id="batchNav" hidden>批量充值</button><button id="queryNav">订单查询</button><button id="tutorialNav" type="button">使用教程</button><button id="contactNav" type="button">联系我们</button></nav></header><main class="card"><h1 class="title">订单查询</h1><p class="subtitle">输入平台卡密或本地订单号，查看充值进度与结果</p><div class="field"><div class="lookup-tabs"><button type="button" id="singleLookup" class="selected">单个查询</button><button type="button" id="batchLookup">批量查询</button></div><label for="cards">平台卡密 / 本地订单号</label><textarea id="cards" rows="1" maxlength="20000" placeholder="输入平台卡密或本地订单号"></textarea><div class="hint" id="count">0 个卡密</div><div class="actions"><button class="primary" id="query">查询</button></div><div id="result" class="result" hidden></div></div><section id="redeemPanel" class="redeem-panel"><h1 class="redeem-title">自助充值 <span>ChatGPT</span></h1><p class="redeem-subtitle">验证卡密并核对账号，确认后完成兑换</p><div class="steps"><div class="step active"><b>1</b><strong>验证卡密</strong></div><i></i><div class="step"><b>2</b><strong>粘贴 Session</strong></div><i></i><div class="step"><b>3</b><strong>确认兑换</strong></div></div><div id="cardStage"><label for="redeemCard">充值卡密</label><div class="redeem-card-row"><div class="paste-input"><input id="redeemCard" maxlength="64" placeholder="例如：GPT-20USD-12345678901"><button id="pasteCard" type="button">⎘ 粘贴</button><button id="clearRedeemCard" type="button">清除</button></div><button id="verifyCardBtn" class="primary continue" type="button">验证并继续　→</button></div><p id="cardHint" class="hint">输入你购买的充值卡密，验证后继续。</p><div id="cardSuccess" class="success-banner" hidden><span>✓　卡密有效</span><b>ChatGPT Plus</b></div></div><div id="sessionStep" hidden><p class="hint" id="easySubNotice" hidden>此卡由 EasySub 提供充值。粘贴后，完整 ChatGPT Session 将发送至 EasySub 用于账号预检和订阅。Session 可用于访问账号，请仅在信任该服务时继续。</p><div class="instructions"><p>❶　在浏览器登录要充值的 ChatGPT 账号</p><p>❷　打开 <a href="https://chatgpt.com/api/auth/session" target="_blank" rel="noopener noreferrer">Session 页面</a>，全选并复制页面上的全部内容</p><p>❸　回到这里，粘贴到下方输入框</p></div><label for="sessionJson">ChatGPT Session</label><textarea id="sessionJson" placeholder="粘贴完整 Session JSON"></textarea><button id="verifySessionBtn" class="primary small" type="button" hidden disabled>验证账号</button><p id="sessionState" class="hint"></p><label class="confirm-row"><input id="accountOk" type="checkbox" disabled> 我已确认充值信息正确</label><button id="submitOrderBtn" class="primary continue" type="button" disabled>确认兑换　→</button><pre id="orderState" class="result" hidden></pre></div><div id="confirmStep" hidden><table class="confirm-table"><tr><td>套餐</td><td id="confirmProduct"></td></tr><tr><td>充值账号</td><td id="confirmEmail"></td></tr><tr><td>卡密</td><td id="confirmCard"></td></tr><tr><td>预计耗时</td><td>1 ~ 3 分钟</td></tr></table><p class="confirm-hint">请核对充值账号，提交后即开始充值并实时展示进度。</p><div class="confirm-actions"><button class="confirm-back" id="confirmBackBtn" type="button">← 上一步</button><button class="primary" id="confirmSubmitBtn" type="button">确认兑换</button></div></div></section><section id="contactPanel" hidden aria-labelledby="contactTitle">
+<h2 id="contactTitle">联系我们</h2>
+<div class="support-grid">
+<article>
+<h3><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true" fill="#08b961"><path d="M5 18C-4 8 9-1 19 5C26 9 23 21 11 21L5 24Z"/><ellipse cx="21" cy="19" rx="10" ry="8.5" stroke="#f5fcf9" stroke-width="1.5"/><path d="M24 26l5 3-2-6"/><g fill="white"><circle cx="8" cy="11" r="1.4"/><circle cx="15" cy="11" r="1.4"/><circle cx="18" cy="18" r="1.2"/><circle cx="24" cy="18" r="1.2"/></g></svg>微信</h3>
+<img id="supportQr" hidden alt="客服微信二维码">
+<p id="scanHint">正在加载二维码…</p>
+</article>
+<article>
+<h3><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#5067e5" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="m3 6 9 7 9-7"/></svg>邮箱</h3>
+<a id="supportEmail" href="mailto:xxsg2024@126.com">xxsg2024@126.com</a>
+<button id="copySupport" type="button" aria-live="polite">复制邮箱</button>
+</article>
+</div>
+</section></main></div><script>
 const cards=document.getElementById('cards'),count=document.getElementById('count'),query=document.getElementById('query'),result=document.getElementById('result');
 function values(){return cards.value.trim().split(/[\s,，]+/).filter(Boolean).slice(0,200)}
 function refresh(){const n=values().length;count.textContent=n+' 个卡密';query.disabled=n===0}
 cards.addEventListener('input',refresh);refresh();
-query.addEventListener('click',async()=>{const list=values();query.disabled=true;result.hidden=false;result.className='result';result.textContent='查询中…';try{const rows=[];for(const value of list){const isOrder=/^[a-f0-9]{32}$/.test(value);const response=await fetch(isOrder?'api/orders/'+encodeURIComponent(value):'api/channels/charles/cards/query',isOrder?{cache:'no-store'}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cardCode:value})});const data=await response.json();if(data.ok){const status=String(data.data.status||'').toLowerCase();const label=isOrder?(data.data.statusText||data.data.status):status==='success'?'充值成功':status==='used'?'已使用':status==='available'?'未使用':data.data.status||'状态待核验';rows.push(value+' · '+label+(data.data.emailMasked?' · 充值账户：'+data.data.emailMasked:''));}else rows.push(value+' · '+(data.error||'查询失败'));}result.textContent=rows.join('\n');}catch(e){result.className='result error';result.textContent='查询失败，请稍后重试';}finally{refresh();}});
+let redemptionVisitor;
+function openRedemptionVisitor(){
+ if(!redemptionVisitor){
+  redemptionVisitor=fetch('api/redemption/visitor',{method:'POST'}).then(response=>{
+   if(!response.ok) redemptionVisitor=undefined;
+   return response;
+  }).catch(error=>{redemptionVisitor=undefined;throw error;});
+ }
+ return redemptionVisitor;
+}
+function asRedemptionResponse(response, beforeSubmission=false){
+ if(response.status!==429) return response;
+ const seconds=Number(response.headers.get('Retry-After'));
+ const error=seconds>0?'尝试过于频繁，请在 '+Math.ceil(seconds/60)+' 分钟后重试':'操作过于频繁，请稍后再试';
+ const headers=new Headers(response.headers);
+ if(beforeSubmission||seconds>0||!headers.get('Content-Type')?.includes('application/json')){
+  headers.set('X-Redemption-Blocked','1');
+ }
+ headers.set('Content-Type','application/json');
+ return new Response(JSON.stringify({ok:false,error}),{status:429,headers});
+}
+async function redemptionFetch(url, options){
+ if(options.method!=='POST') return fetch(url,options);
+ let visitor=await openRedemptionVisitor();
+ if(!visitor.ok) return asRedemptionResponse(visitor,true);
+ let response=await fetch(url,options);
+ if(response.status===401&&response.headers.has('X-Redemption-Visitor-Required')){
+  redemptionVisitor=undefined;
+  visitor=await openRedemptionVisitor();
+  if(!visitor.ok) return asRedemptionResponse(visitor,true);
+  response=await fetch(url,options);
+ }
+ return asRedemptionResponse(response);
+}
+function queryTime(value){
+ if(!value)return '—';
+ const date=new Date(value);
+ return Number.isNaN(date.getTime())?'—':date.toLocaleString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+}
+function renderCardLookup(card,status){
+ if(!document.getElementById('cardLookupStyles')){
+  const style=document.createElement('style');style.id='cardLookupStyles';
+  style.textContent='.card-lookup-result{margin:12px 0;padding:18px 20px;border:1px solid #e0e5f1;border-radius:14px;background:#f8f9fd;color:#263247}.card-lookup-result header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.card-lookup-result header strong{font-size:16px}.card-lookup-badge{padding:5px 10px;border-radius:20px;background:#e8fbf3;color:#078660;font-size:12px;font-weight:700}.card-lookup-row{display:flex;justify-content:space-between;gap:18px;padding:10px 0;border-top:1px solid #e8ebf3;font-size:13px}.card-lookup-row>span{color:#71819b}.card-lookup-row>strong{text-align:right;overflow-wrap:anywhere}.card-lookup-error{padding:12px;color:#b83b4b}';
+  document.head.append(style);
+ }
+ const panel=document.createElement('section');panel.className='card-lookup-result';
+ const heading=document.createElement('header');
+ const title=document.createElement('strong');
+ title.textContent=status==='success'?'充值成功':status==='used'?'卡密已使用':status==='failed'?'充值失败':status==='manual_review'?'待人工核验':status==='submit_unknown'?'结果待核验':status==='available'?'卡密可用':status;
+ const badge=document.createElement('span');badge.className='card-lookup-badge';badge.textContent=status==='success'?'充值成功':title.textContent;
+ heading.append(title,badge);panel.append(heading);
+ const fields=[['查询卡密',card.value],['卡密额度',card.kind||'—'],['充值时间',queryTime(card.completedAt||card.updatedAt)],['充值账号',card.account||'—']];
+ for(const [label,value] of fields){
+  const row=document.createElement('div');row.className='card-lookup-row';
+  const name=document.createElement('span');name.textContent=label;
+  const detail=document.createElement('strong');detail.textContent=value;
+  row.append(name,detail);panel.append(row);
+ }
+ return panel;
+}
+query.addEventListener('click',async()=>{
+ const list=values();query.disabled=true;result.hidden=false;result.className='result';result.replaceChildren();
+ const loading=document.createElement('p');loading.textContent='查询中…';result.append(loading);
+ try{
+  result.replaceChildren();
+  for(const value of list){
+   const isOrder=/^[a-f0-9]{32}$/.test(value);
+   const response=await redemptionFetch(isOrder?'api/orders/'+encodeURIComponent(value):'api/channels/auto/cards/query',
+    isOrder?{cache:'no-store'}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cardCode:value})});
+   const data=await response.json();
+   if(data.ok){
+    if(isOrder){
+     const d=data.data;
+     result.append(renderCardLookup({value:d.cardMasked||value,kind:d.usdValue?packageLabels[d.usdValue]||d.usdValue+'$':d.productName,
+      completedAt:d.completedAt,updatedAt:d.updatedAt,account:d.emailMasked},String(d.status||'').toLowerCase()));
+    }else{
+     const d=data.data,status=String(d.rechargeStatus||d.status||'').toLowerCase();
+     result.append(renderCardLookup({value:d.masked||value,
+      kind:d.usdValue?packageLabels[d.usdValue]||d.usdValue+'$':d.productName,
+      completedAt:d.completedAt,updatedAt:d.updatedAt,account:d.emailMasked},status));
+    }
+   }else{
+    const error=document.createElement('p');error.className='card-lookup-error';
+    error.textContent=value+' · '+(data.error||'查询失败');result.append(error);
+   }
+   if(response.status===429)break;
+  }
+ }catch(e){result.className='result error';result.textContent='查询失败，请稍后重试';}
+ finally{query.disabled=false;refresh();}
+});
+const packageLabels = {
+  20: 'ChatGPT Plus·20$', 100: 'ChatGPT Pro·100$',
+  200: 'ChatGPT Pro·200$', 500: 'ChatGPT Pro·500$'
+};
+const beijingTime = new Intl.DateTimeFormat('sv-SE', {
+  timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit',
+  hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+});
 const redeemNav=document.getElementById('redeemNav'),redeemPanel=document.getElementById('redeemPanel');
 function setNav(active){document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b===active))}redeemNav.addEventListener('click',()=>{setNav(redeemNav);redeemPanel.hidden=submitted;progressPanel.hidden=!submitted;document.querySelector('.card>.title').hidden=true;document.querySelector('.card>.subtitle').hidden=true;document.querySelector('.card>.field').hidden=true;});document.getElementById('queryNav').addEventListener('click',()=>{setNav(document.getElementById('queryNav'));redeemPanel.hidden=true;progressPanel.hidden=true;document.querySelector('.card>.title').hidden=false;document.querySelector('.card>.subtitle').hidden=false;document.querySelector('.card>.field').hidden=false;});
-document.getElementById('pasteCard').addEventListener('click',async()=>{try{document.getElementById('redeemCard').value=await navigator.clipboard.readText()}catch(e){}});document.getElementById('batchNav').addEventListener('click',()=>{setNav(document.getElementById('batchNav'));alert('批量充值功能即将开放');});const verifyCardBtn=document.getElementById('verifyCardBtn'),verifySessionBtn=document.getElementById('verifySessionBtn'),accountOk=document.getElementById('accountOk'),submitOrderBtn=document.getElementById('submitOrderBtn');
-verifyCardBtn.addEventListener('click',async()=>{const c=document.getElementById('redeemCard').value.trim();if(!c)return;verifyCardBtn.disabled=true;try{const r=await fetch('api/channels/charles/cards/query',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cardCode:c})});const d=await r.json();document.getElementById('cardHint').textContent=d.ok?'卡密有效：'+(d.data.product_name||'可用'):(d.error||'验证失败');const status=String(d.ok&&d.data&&d.data.status||'').toLowerCase();if(d.ok&&status==='available'){verifySessionBtn.disabled=false;document.getElementById('sessionStep').hidden=false;document.getElementById('cardSuccess').hidden=false;document.getElementById('cardHint').textContent='卡密有效，请继续粘贴 Session';const steps=document.querySelectorAll('.steps .step');steps[0].classList.add('done');steps[0].classList.remove('active');steps[1].classList.add('active');}else{verifySessionBtn.disabled=true;document.getElementById('sessionStep').hidden=true;document.getElementById('cardSuccess').hidden=true;document.getElementById('cardHint').textContent=d.ok&&status==='used'?'卡密已使用，无法继续充值':(d.error||'卡密不可用，无法继续充值')}}catch(e){document.getElementById('cardHint').textContent='服务暂不可用'}finally{verifyCardBtn.disabled=false}});
-verifySessionBtn.addEventListener('click',async()=>{
+document.getElementById('smsNav').addEventListener('click',()=>location.assign('/sms'));
+document.getElementById('clearRedeemCard').addEventListener('click',()=>{const input=document.getElementById('redeemCard');input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));input.focus();});
+document.getElementById('pasteCard').addEventListener('click',async()=>{try{const input=document.getElementById('redeemCard');input.value=await navigator.clipboard.readText();input.dispatchEvent(new Event('input'))}catch(e){}});document.getElementById('batchNav').addEventListener('click',()=>{setNav(document.getElementById('batchNav'));alert('批量充值功能即将开放');});const verifyCardBtn=document.getElementById('verifyCardBtn'),verifySessionBtn=document.getElementById('verifySessionBtn'),accountOk=document.getElementById('accountOk'),submitOrderBtn=document.getElementById('submitOrderBtn');
+let plusAllowedCard=null;
+function allowExistingPlus(){
+ return plusAllowedCard!==null && plusAllowedCard===document.getElementById('redeemCard').value.trim();
+}
+verifyCardBtn.addEventListener('click',async()=>{plusAllowedCard=null;invalidatePreview();const c=document.getElementById('redeemCard').value.trim();if(!c)return;verifyCardBtn.disabled=true;try{const r=await redemptionFetch('api/channels/auto/cards/query',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cardCode:c})});const d=await r.json();
+if(c!==document.getElementById('redeemCard').value.trim())return;
+const status=String(d.ok&&d.data&&d.data.status||'').toLowerCase();
+if(d.ok && d.data?.allowExistingPlus===true && ['available','failed','manual_review','submit_unknown'].includes(status)) plusAllowedCard=c;
+if(d.ok&&status==='available'&&!packageLabels[d.data.usdValue]){invalidatePreview();verifySessionBtn.disabled=true;document.getElementById('sessionStep').hidden=true;document.getElementById('cardSuccess').hidden=true;document.getElementById('cardHint').textContent='套餐额度待核实，请联系客服';return;}if(d.ok&&status==='available'){document.querySelector('#cardSuccess b').textContent=packageLabels[d.data.usdValue];document.getElementById('easySubNotice').hidden=!d.data.easySub;verifySessionBtn.disabled=false;document.getElementById('sessionStep').hidden=false;document.getElementById('cardSuccess').hidden=false;document.getElementById('cardHint').textContent='卡密有效，请继续粘贴 Session';const steps=document.querySelectorAll('.steps .step');steps[0].classList.add('done');steps[0].classList.remove('active');steps[1].classList.add('active');}else if(d.ok&&['failed','manual_review','submit_unknown'].includes(status)){document.getElementById('easySubNotice').hidden=!d.data.easySub;verifySessionBtn.disabled=false;document.getElementById('sessionStep').hidden=false;document.getElementById('cardSuccess').hidden=true;document.getElementById('cardHint').textContent=status==='failed'?'上次充值未成功，可以重新尝试':status==='manual_review'?'上次充值待核验，请先查询订单结果':'上次充值结果待核验，请先查询订单结果';}else{verifySessionBtn.disabled=true;document.getElementById('sessionStep').hidden=true;document.getElementById('cardSuccess').hidden=true;document.getElementById('cardHint').textContent=d.ok&&status==='used'?'卡密已使用，无法继续充值':(/^card not found$/i.test(String(d.error||'').trim())?'该卡密无效':d.error||'卡密不可用，请稍后重试')}}catch(e){document.getElementById('cardHint').textContent='服务暂不可用'}finally{const hint=document.getElementById('cardHint');hint.classList.toggle('card-used-warning',hint.textContent.startsWith('卡密已使用，无法继续充值'));verifyCardBtn.disabled=false}});
+async function verifyAccountForRedemption(){
  const c=document.getElementById('redeemCard').value.trim();
  const session=document.getElementById('sessionJson').value.trim();
  const state=document.getElementById('sessionState');
- invalidatePreview();state.classList.remove('session-error');
+ state.classList.remove('session-error');
+ let verified=false;
  if(!c){state.textContent='请先验证卡密';return;}
  try{const value=JSON.parse(session);if(!value||typeof value!=='object'||Array.isArray(value))throw new Error();}
  catch(e){state.classList.add('session-error');state.textContent='Session格式有误，请粘贴完整的Session';return;}
  verifySessionBtn.disabled=true;
  try{
-  const r=await fetch('api/channels/charles/session/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cardCode:c,sessionJson:session})});
+  const r=await redemptionFetch('api/channels/auto/session/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cardCode:c,sessionJson:session})});
   const d=await r.json();
+  if(c!==document.getElementById('redeemCard').value.trim()||session!==document.getElementById('sessionJson').value.trim())return false;
   if(r.ok&&d.ok){
    const planType=(d.data.plan_type||d.data.planType||'').toLowerCase();
    const isPlus=planType==='plus';
    const email=document.createElement('span');email.className='verified-email';email.textContent=d.data.email||'已验证';
-   const planSpan=document.createElement('span');planSpan.className=isPlus?'plan-plus':'plan-free';planSpan.textContent='当前状态：'+(planType||'未知');
-   state.replaceChildren(document.createTextNode('充值账户：'),email,document.createTextNode('　·　'),planSpan);
-   if(isPlus){state.classList.add('session-error');state.appendChild(document.createElement('br'));const warn=document.createElement('span');warn.textContent='当前账号已是 Plus，无法重复充值';state.appendChild(warn);accountOk.disabled=true;submitOrderBtn.disabled=true;}
-   else{accountOk.disabled=false;submitOrderBtn.disabled=!accountOk.checked;}
+   const planSpan=document.createElement('span');planSpan.className=isPlus?'plan-plus':'plan-free';planSpan.textContent=planType||'未知';
+   state.replaceChildren(document.createTextNode('充值账户：'),email,document.createTextNode('　·　当前状态：'),planSpan);
+   if(isPlus && !allowExistingPlus()){state.classList.add('session-error');state.appendChild(document.createElement('br'));const warn=document.createElement('span');warn.textContent='当前账号已是 Plus，无法重复充值';state.appendChild(warn);accountOk.disabled=true;submitOrderBtn.disabled=true;}
+   else{accountOk.disabled=false;verified=true;}
   }else{state.classList.add('session-error');state.textContent=d.error||'账号验证失败，请检查 Session';}
  }catch(e){state.classList.add('session-error');state.textContent='账号验证请求失败，请稍后重试';}
  finally{verifySessionBtn.disabled=false;}
-});
+ return verified;
+}
 let submitting=false,submitted=false;
 accountOk.addEventListener('change',()=>{submitOrderBtn.disabled=!accountOk.checked||accountOk.disabled||submitting||submitted});
 function invalidatePreview(){accountOk.checked=false;accountOk.disabled=true;submitOrderBtn.disabled=true;}
@@ -53,54 +195,172 @@ function inspectSession(){
   const label=document.createElement('span');label.className='verified-email';label.textContent=email.trim();
   const planType=String(value.account?.plan_type||value.account?.planType||'').toLowerCase();
   const isPlus=planType==='plus';
-  const planSpan=document.createElement('span');planSpan.className=isPlus?'plan-plus':'plan-free';planSpan.textContent='当前状态：'+(planType||'未知');
-  state.replaceChildren(document.createTextNode('充值账户：'),label,document.createTextNode('　·　'),planSpan);
-  if(isPlus){state.classList.add('session-error');state.appendChild(document.createElement('br'));const warn=document.createElement('span');warn.textContent='当前账号已是 Plus，无法充值';state.appendChild(warn);}
+  const planSpan=document.createElement('span');planSpan.className=isPlus?'plan-plus':'plan-free';planSpan.textContent=planType||'未知';
+  state.replaceChildren(document.createTextNode('充值账户：'),label,document.createTextNode('　·　当前状态：'),planSpan);
+  if(isPlus && !allowExistingPlus()){state.classList.add('session-error');state.appendChild(document.createElement('br'));const warn=document.createElement('span');warn.textContent='当前账号已是 Plus，无法充值';state.appendChild(warn);}
+  else{accountOk.disabled=false;}
  }catch(e){state.classList.add('session-error');state.textContent='Session\u683c\u5f0f\u6709\u8bef\uff0c\u8bf7\u7c98\u8d34\u5b8c\u6574\u7684Session';}
 }
 document.getElementById('sessionJson').addEventListener('input',inspectSession);
-document.getElementById('redeemCard').addEventListener('input',()=>{invalidatePreview();verifySessionBtn.disabled=true;document.getElementById('cardSuccess').hidden=true;document.getElementById('sessionStep').hidden=true;document.getElementById('confirmStep').hidden=true;const steps=document.querySelectorAll('.steps .step');steps[0].classList.remove('done');steps[0].classList.add('active');steps[1].classList.remove('active','done');steps[2].classList.remove('active','done');});
+document.getElementById('redeemCard').addEventListener('input',()=>{plusAllowedCard=null;invalidatePreview();verifySessionBtn.disabled=true;document.getElementById('cardSuccess').hidden=true;document.getElementById('sessionStep').hidden=true;document.getElementById('confirmStep').hidden=true;const steps=document.querySelectorAll('.steps .step');steps[0].classList.remove('done');steps[0].classList.add('active');steps[1].classList.remove('active','done');steps[2].classList.remove('active','done');});
 let progressStarted=0,progressTimer=null;
 const progressPanel=document.createElement('section');
 progressPanel.id='progressPanel';progressPanel.hidden=true;redeemPanel.after(progressPanel);
 progressPanel.innerHTML='<div id="progressIcon" class="progress-icon"></div><h2 id="progressTitle"></h2><p id="progressNo"></p><div id="progressSteps" class="progress-steps"></div><dl class="progress-details"><dt>充值账号</dt><dd id="progressEmail"></dd><dt>套餐</dt><dd id="progressProduct"></dd><dt>已用时</dt><dd id="progressElapsed"></dd><dt id="finishedLabel" hidden>完成时间</dt><dd id="progressFinished" hidden></dd></dl><p id="progressMessage"></p><button id="newOrder" hidden>再充一单</button>';
 document.getElementById('newOrder').addEventListener('click',()=>location.reload());
+const orderActions = document.createElement('div');
+orderActions.className = 'result';
+orderActions.hidden = true;
+document.getElementById('progressMessage').after(orderActions);
+let displayedAction = '';
+let actionPending = false;
+function renderOrderActions(order) {
+  const confirmation = order.status === 'AWAITING_CONFIRMATION' ? order.confirmation : null;
+  const queue = order.terminal ? null : order.queue;
+  const key = JSON.stringify([order.orderNo, confirmation, queue]);
+  if (key === displayedAction) return;
+  displayedAction = key;
+  orderActions.replaceChildren();
+  orderActions.hidden = !order.orderNo || !(confirmation || queue?.canStart || queue?.canStop);
+  if (orderActions.hidden) return;
+  function addButton(label, handler) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'primary small';
+    button.textContent = label;
+    button.addEventListener('click', handler);
+    orderActions.append(button);
+  }
+  async function act(route, body) {
+    if (actionPending) return;
+    actionPending = true;
+    try {
+      const response = await fetch('api/orders/' + encodeURIComponent(order.orderNo) + '/' + route, {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
+      });
+      const result = await response.json();
+      if (!response.ok || !result.ok) throw new Error(result.error || '操作未完成');
+      renderProgress(result.data);
+    } catch (error) {
+      document.getElementById('progressMessage').textContent = error.message;
+    } finally { actionPending = false; }
+  }
+  if (confirmation) {
+    const warning = document.createElement('p');
+    warning.textContent = confirmation.warning || '请核对账号和现有权益后确认。';
+    orderActions.append(warning);
+    const required = confirmation.requiredText || '';
+    const input = document.createElement('input');
+    if (required) {
+      const label = document.createElement('label');
+      label.textContent = '请完整输入：' + required;
+      label.append(input);
+      orderActions.append(label);
+    }
+    addButton('确认继续', () => {
+      if (required && input.value !== required) {
+        input.setCustomValidity('请输入完整的确认文字');
+        input.reportValidity();
+        input.setCustomValidity('');
+        return;
+      }
+      if (window.confirm(warning.textContent)) act('confirm', {accepted:true, ackText:input.value});
+    });
+    addButton('拒绝继续', () => {
+      if (window.confirm('确认拒绝本次充值？')) act('confirm', {accepted:false, ackText:''});
+    });
+  }
+  if (queue?.canStart) addButton('开启排队', () => {
+    const message = queue.paidAckSupported ? '确认开启排队，并接受已有会员权益可能受影响？' : '确认开启排队？';
+    if (window.confirm(message)) act('queue', {enabled:true, ackPaid:queue.paidAckSupported === true});
+  });
+  if (queue?.canStop) addButton('停止排队', () => {
+    if (window.confirm('确认停止排队？')) act('queue', {enabled:false});
+  });
+}
+const progressStageByOrder=new Map();
+function isProgressTerminal(value){
+ if(value.status==='MANUAL_REVIEW')return value.terminal!==false;
+ return value.terminal===true||['SUCCESS','FAILED','UPDATE_REQUIRED'].includes(value.status);
+}
+function progressView(value){
+ const status=value.status||'PENDING_SUBMIT';
+ const stages={RESERVED:0,PENDING_SUBMIT:0,SUBMITTED:1,PROCESSING:2,SUCCESS:3};
+ const labels={RESERVED:'正在校验',PENDING_SUBMIT:'待提交',SUBMITTED:'已受理',PROCESSING:'充值中',SUCCESS:'充值成功',FAILED:'充值失败',MANUAL_REVIEW:'待人工核验',SUBMIT_UNKNOWN:'结果待核验',UPDATE_REQUIRED:'需换卡',AWAITING_CONFIRMATION:'待确认'};
+ const key=value.orderNo||'pending';
+ if(value.orderNo&&!isProgressTerminal(value)&&['SUBMIT_UNKNOWN','MANUAL_REVIEW'].includes(status)){
+  return {stage:progressStageByOrder.get(key)??0,success:false,exception:false,failed:false,
+   checking:true,title:'正在核对充值结果'};
+ }
+ const exception=['FAILED','MANUAL_REVIEW','SUBMIT_UNKNOWN','UPDATE_REQUIRED','AWAITING_CONFIRMATION'].includes(status)||!(status in stages);
+ const stage=stages[status]??progressStageByOrder.get(key)??0;
+ if(status in stages)progressStageByOrder.set(key,stage);
+ return {stage,success:status==='SUCCESS',exception,failed:status==='FAILED',title:labels[status]||value.statusText||'状态待核验'};
+}
+function renderProgressSteps(view){
+ const host=document.getElementById('progressSteps');host.replaceChildren();
+ ['提交','已受理','充值中','完成'].forEach((label,index)=>{
+  if(index){const link=document.createElement('span');link.className='progress-link'+(view.success||index<=view.stage?' done':'');link.setAttribute('aria-hidden','true');host.append(link);}
+  const node=document.createElement('span');const done=view.success||index<view.stage;
+  node.className='progress-stage '+(done?'done':index===view.stage?(view.exception?(view.failed?'failed':'warning'):'current'):'');
+  if(index===view.stage&&!view.success)node.setAttribute('aria-current','step');
+  const badge=document.createElement('b');badge.textContent=done?'✓':index===view.stage&&view.exception?'!':String(index+1);
+  node.append(badge,document.createTextNode(label));host.append(node);
+ });
+ host.setAttribute('aria-label',view.title);
+}
+let submittedCard="";
 function renderProgress(value){
  progressPanel.hidden=false;redeemPanel.hidden=true;
- const success=value.status==='SUCCESS';
- const terminal=value.terminal===true||['SUCCESS','FAILED','MANUAL_REVIEW','UPDATE_REQUIRED'].includes(value.status);
- document.getElementById('progressIcon').className='progress-icon '+(success?'success':terminal?'stopped':'loading');
- document.getElementById('progressIcon').textContent=success?'✓':terminal?'!':'';
- document.getElementById('progressTitle').textContent=success?'充值成功':value.statusText||'正在提交';
+ const view=progressView(value);
+ const success=view.success;
+ if(success && submittedCard){
+   document.dispatchEvent(new CustomEvent('recharge-complete',{detail:submittedCard}));
+   submittedCard='';
+ }
+ const terminal=isProgressTerminal(value);
+ document.getElementById('progressIcon').className='progress-icon '+(success?'success':view.exception||terminal?'stopped':'loading');
+ const progressIcon=document.getElementById('progressIcon');
+ if(success){
+  progressIcon.innerHTML='<svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true"><path d="M14 37 L29 52 L58 20" fill="none" stroke="#26cb5d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ }else progressIcon.textContent=view.exception||terminal?'!':'';
+ document.getElementById('progressTitle').textContent=view.title;
  document.getElementById('progressNo').textContent='订单号 '+(value.orderNo||'等待返回');
  document.getElementById('progressEmail').textContent=value.emailMasked||'等待订单确认';
- document.getElementById('progressProduct').textContent=value.productName||'等待订单确认';
- document.getElementById('progressSteps').textContent=success?'✓ 已受理　 ━　 ✓ 充值中　 ━　 ✓ 完成':'✓ 已受理　 ━　 ② 充值中　 ━　 ③ 完成';
- document.getElementById('progressMessage').textContent=success?'充值已到账，刷新 ChatGPT 页面查看会员':value.message||'本页自动更新状态，请勿重复提交。';
+ document.getElementById('progressProduct').textContent=packageLabels[value.usdValue] || (value.orderNo ? '套餐额度待核实' : document.getElementById('confirmProduct').textContent);
+ renderProgressSteps(view);
+ document.getElementById('progressMessage').textContent=success?'充值已到账，刷新 ChatGPT 页面查看会员':
+  view.checking?'系统会自动查询这笔订单。请等待结果，或稍后在「订单查询」查看，请勿重复提交。':
+  view.failed?'本次充值已结束。确认上游卡已恢复可用后，可以用同一张卡重新尝试。':
+  value.status==='MANUAL_REVIEW'&&terminal?'请联系管理员核对，并提供上方订单号。请勿重复提交。':
+  value.message||'本页自动更新状态，请勿重复提交。';
  if(!progressStarted)progressStarted=Date.now();
- const updateElapsed=()=>{document.getElementById('progressElapsed').textContent=Math.max(0,Math.floor((Date.now()-progressStarted)/1000))+' 秒';};
+ clearInterval(progressTimer);
+ progressTimer = null;
+ const startedAt = Date.parse(value.createdAt) || progressStarted;
+ const completedAt = Date.parse(value.updatedAt);
+ const updateElapsed=()=>{document.getElementById('progressElapsed').textContent=terminal && !Number.isFinite(completedAt) ? '—' : Math.max(0, Math.floor(((terminal ? completedAt : Date.now()) - startedAt)/1000)) + ' 秒';};
  updateElapsed();
  if(!progressTimer&&!terminal)progressTimer=setInterval(updateElapsed,1000);
  if(terminal){clearInterval(progressTimer);progressTimer=null;}
  document.getElementById('finishedLabel').hidden=!success;document.getElementById('progressFinished').hidden=!success;
- document.getElementById('progressFinished').textContent=value.updatedAt||'';
- document.getElementById('newOrder').hidden=!success;
+ document.getElementById('progressFinished').textContent=success && Number.isFinite(completedAt) ? beijingTime.format(completedAt) : '—';
+ const retryButton=document.getElementById('newOrder');
+ retryButton.hidden=!success&&!view.failed;
+ retryButton.textContent=view.failed?'重新尝试':'再充一单';
+ renderOrderActions(value);
 }
-async function pollOrder(no){try{const r=await fetch('api/orders/'+encodeURIComponent(no),{cache:'no-store'});const d=await r.json();if(!r.ok||!d.ok)throw Error();renderProgress(d.data);if(!d.data.terminal&&!['SUCCESS','FAILED','MANUAL_REVIEW','UPDATE_REQUIRED'].includes(d.data.status))setTimeout(()=>pollOrder(no),5000);}catch(e){document.getElementById('progressMessage').textContent='状态查询暂不可用，将继续查询，请勿重复提交';setTimeout(()=>pollOrder(no),10000);}}
-submitOrderBtn.addEventListener('click',()=>{
+async function pollOrder(no){try{const r=await fetch('api/orders/'+encodeURIComponent(no),{cache:'no-store'});const d=await r.json();if(!r.ok||!d.ok)throw Error();renderProgress(d.data);if(!isProgressTerminal(d.data))setTimeout(()=>pollOrder(no),5000);}catch(e){document.getElementById('progressMessage').textContent='状态查询暂不可用，将继续查询，请勿重复提交';setTimeout(()=>pollOrder(no),10000);}}
+submitOrderBtn.addEventListener('click',async()=>{
  if(submitting||submitted||!accountOk.checked||accountOk.disabled)return;
- const steps=document.querySelectorAll('.steps .step');
- steps[0].classList.add('done');steps[0].classList.remove('active');
- steps[1].classList.add('done');steps[1].classList.remove('active');
- steps[2].classList.add('active');
- const email=document.querySelector('#sessionState .verified-email');
- document.getElementById('confirmEmail').textContent=email?email.textContent:'—';
- const product=document.querySelector('#cardSuccess b');
- document.getElementById('confirmProduct').textContent=product?product.textContent:'—';
- document.getElementById('confirmCard').textContent=document.getElementById('redeemCard').value.trim();
- document.getElementById('sessionStep').hidden=true;
- document.getElementById('cardStage').hidden=true;
- document.getElementById('confirmStep').hidden=false;
+ const card=document.getElementById('redeemCard').value.trim();
+ const session=document.getElementById('sessionJson').value.trim();
+ submitting=true;submitOrderBtn.disabled=true;submitOrderBtn.textContent='正在校验账号…';
+ let verified=false;
+ try{verified=await verifyAccountForRedemption();}
+ finally{submitting=false;submitOrderBtn.textContent='确认兑换　→';submitOrderBtn.disabled=submitted||!accountOk.checked||accountOk.disabled;}
+ if(!verified||!accountOk.checked||accountOk.disabled||card!==document.getElementById('redeemCard').value.trim()||session!==document.getElementById('sessionJson').value.trim())return;
+ document.getElementById('confirmSubmitBtn').click();
 });
 document.getElementById('confirmBackBtn').addEventListener('click',()=>{
  const steps=document.querySelectorAll('.steps .step');
@@ -115,11 +375,16 @@ document.getElementById('confirmSubmitBtn').addEventListener('click',async()=>{
  if(submitting||submitted||!accountOk.checked||accountOk.disabled)return;
  const confirmSubmitBtn=document.getElementById('confirmSubmitBtn');
  submitting=true;submitted=true;confirmSubmitBtn.disabled=true;
+
  progressStarted=Date.now();renderProgress({status:'PENDING_SUBMIT',statusText:'正在提交'});
  const body={cardCode:document.getElementById('redeemCard').value.trim(),sessionJson:document.getElementById('sessionJson').value.trim()};
- try{const r=await fetch('api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json();if(!d.ok){document.getElementById('progressTitle').textContent='提交待核验';document.getElementById('progressMessage').textContent=d.error||'提交结果待核验，请勿重复提交';return;}document.getElementById('sessionJson').value='';renderProgress(d.data);pollOrder(d.data.orderNo);}
- catch(e){document.getElementById('progressTitle').textContent='提交待核验';document.getElementById('progressMessage').textContent='未收到确定响应，请联系管理员查询原订单，勿重复提交';}
- finally{submitting=false;confirmSubmitBtn.disabled=true;}
+ submittedCard=body.cardCode;
+ try{const r=await redemptionFetch('api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json();if(r.status===429&&r.headers.has('X-Redemption-Blocked')){
+   submitted=false;confirmSubmitBtn.disabled=false;redeemPanel.hidden=false;progressPanel.hidden=true;
+   document.getElementById('sessionState').textContent=d.error;return;
+ }if(!d.ok){const view=progressView({status:'SUBMIT_UNKNOWN'});document.getElementById('progressTitle').textContent=view.title;renderProgressSteps(view);document.getElementById('progressIcon').className='progress-icon stopped';document.getElementById('progressIcon').textContent='!';document.getElementById('progressMessage').textContent=d.error||'提交结果待核验，请勿重复提交';return;}document.getElementById('sessionJson').value='';renderProgress(d.data);pollOrder(d.data.orderNo);}
+ catch(e){const view=progressView({status:'SUBMIT_UNKNOWN'});document.getElementById('progressTitle').textContent=view.title;renderProgressSteps(view);document.getElementById('progressIcon').className='progress-icon stopped';document.getElementById('progressIcon').textContent='!';document.getElementById('progressMessage').textContent='未收到确定响应，请联系管理员查询原订单，勿重复提交';}
+ finally{submitting=false;confirmSubmitBtn.disabled=submitted;}
 });
 const queryTitle=document.querySelector('.card>.title'),querySubtitle=document.querySelector('.card>.subtitle'),queryField=document.querySelector('.card>.field');queryTitle.hidden=true;querySubtitle.hidden=true;queryField.hidden=true;redeemPanel.hidden=false;</script><script src="/session-file.js"></script><script>
 // Payment bridge — 在卡密输入框下方添加「还没有卡密？购买卡密 →」入口
@@ -152,7 +417,7 @@ const msgEl=document.createElement('p');msgEl.id='shopMsg';msgEl.hidden=true;msg
 row.after(msgEl);
 function shopMsg(text,err){msgEl.textContent=text;msgEl.style.color=err?'#b56a68':'#8b99ae';}
 
-let pending=null,pollTimer=null,shopWindow=null,delivered=false;
+let pending=null,pollTimer=null,delivered=false;
 let purchaseCatalog=null,purchaseLoading=null;
 function fetchPurchaseCatalog(){if(!purchaseLoading)purchaseLoading=shopApi('catalog').then(v=>{purchaseCatalog=v;return v;}).finally(()=>{purchaseLoading=null;});return purchaseLoading;}
 function shopLink(){return 'payment/?purchase='+pending.token;}
@@ -163,11 +428,62 @@ async function shopApi(path,body){
   const d=await r.json();if(!d.ok)throw Object.assign(new Error(d.error||'请求失败'),{httpStatus:r.status});return d.data;
 }
 
+const recoveryKey='kami-shop-recovery', lifetime=24*60*60*1000;
+const validToken=t=>typeof t==='string' && /^[a-f0-9]{64}$/.test(t);
+let recoveryLink, restoredCard, expiryTimer;
+function forget(token){
+  try{
+    if(JSON.parse(localStorage.getItem(recoveryKey))?.token===token)
+      localStorage.removeItem(recoveryKey);
+  }catch{}
+  try{
+    if(sessionStorage.getItem('kami-shop-token')===token)
+      sessionStorage.removeItem('kami-shop-token');
+  }catch{}
+  if(recoveryLink?.dataset.token===token) recoveryLink.remove();
+  if(pending?.token===token){pending=null;clearTimeout(pollTimer);}
+}
+function readRecovery(){
+  try{
+    const entry=JSON.parse(localStorage.getItem(recoveryKey));
+    if(!validToken(entry?.token))return;
+    if(Number.isFinite(entry.expires)&&entry.expires>Date.now())return entry;
+    forget(entry.token);
+  }catch{}
+}
+function remember(token){
+  const previous=readRecovery();
+  const entry=previous?.token===token?previous:{token,expires:Date.now()+lifetime};
+  try{localStorage.setItem(recoveryKey,JSON.stringify(entry));}catch{}
+  clearTimeout(expiryTimer);
+  expiryTimer=setTimeout(()=>forget(token),entry.expires-Date.now());
+  return entry;
+}
+document.addEventListener('recharge-complete',event=>{
+  if(restoredCard?.code===event.detail)forget(restoredCard.token);
+});
+
 async function checkAndFill(token){
   const data=await shopApi('status',{token});
+  if(pending?.token!==token||delivered)return true;
   if(data.state!=='READY'||!data.cardCode)return false;
-  if(delivered)return true;
+  const entry=remember(token);
+  const response=await redemptionFetch('api/channels/auto/cards/query',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({cardCode:data.cardCode})
+  });
+  const result=await response.json();
+  if(!result.ok)throw Error(result.error||'卡密状态查询失败，请稍后重试。');
+  if(pending?.token!==token||delivered||Date.now()>=entry.expires)return true;
   delivered=true;
+  const status=String(result.data?.status).toLowerCase();
+  if(['used','success','revoked'].includes(status)){forget(token);return true;}
+  if(!['available','failed'].includes(status)){
+    shopMsg('暂时无法自动填入卡密，请在「订单查询」中查看卡密状态。',true);
+    return true;
+  }
+  restoredCard={token,code:data.cardCode};
+  if($('redeemCard').value.trim())return true;
   const inp=$('redeemCard');inp.value=data.cardCode;inp.dispatchEvent(new Event('input'));
   shopMsg('付款成功！卡密已自动填入，请点击"验证并继续"。');buyBtn.textContent='购买卡密 →';document.getElementById('redeemNav').click();return true;
 }
@@ -180,25 +496,33 @@ async function poll(){
 buyBtn.addEventListener('click',async()=>{
   try{const catalog=purchaseCatalog||await fetchPurchaseCatalog();if(!(catalog.enabled===true||catalog.enabled===1)||!Array.isArray(catalog.products)||!catalog.products.some(p=>p.available===true||p.available===1)){shopMsg('购买暂未开放或暂无可售套餐，请稍后再试。',true);return;}}catch(e){shopMsg('购买信息加载失败，请稍后重试。',true);return;}
 
-  if(!pending||delivered){pending={token:[...crypto.getRandomValues(new Uint8Array(32))].map(v=>v.toString(16).padStart(2,'0')).join('')};delivered=false;saveToken(pending.token);}
-  if(matchMedia('(max-width:760px)').matches||matchMedia('(pointer:coarse)').matches){location.assign(shopLink());return;}
-  try{shopWindow=window.open(shopLink(),'kami-shop');}catch{shopWindow=null;}
-  if(!shopWindow){location.assign(shopLink());return;}
-  buyBtn.textContent='打开购买页面 →';shopMsg('已打开购买页面，请选择套餐并完成支付。');poll();
+  if(!pending||delivered||pending.restoring){pending={token:[...crypto.getRandomValues(new Uint8Array(32))].map(v=>v.toString(16).padStart(2,'0')).join('')};delivered=false;saveToken(pending.token);}
+  location.assign(shopLink());
 });
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pending&&!delivered)poll();});
-window.addEventListener('message',event=>{
-  if(event.origin!==location.origin||event.source!==shopWindow)return;
-  if(event.data?.type==='kami-shop-ready'&&pending&&event.data.token===pending.token&&event.data.cardCode&&!delivered){
-    delivered=true;const inp=$('redeemCard');inp.value=event.data.cardCode;inp.dispatchEvent(new Event('input'));
-    shopMsg('付款成功！卡密已自动填入，请验证后核对充值账号。');buyBtn.textContent='购买卡密 →';document.getElementById('redeemNav').click();document.getElementById('redeemCard').scrollIntoView({behavior:'smooth',block:'center'});
-  }else if(event.data?.type==='kami-payment-ready'){poll();}
-});
-try{const saved=sessionStorage.getItem('kami-shop-token');
-  if(saved&&/^[a-f0-9]{64}$/.test(saved)){const lk=document.createElement('a');lk.style.cssText='display:block;margin-top:8px;font-size:11px;color:#8b97ae';lk.textContent='恢复上次付款记录 ↗';lk.href='payment/?purchase='+saved;lk.target='_blank';lk.rel='noopener noreferrer';msgEl.after(lk);}
-}catch{}
-const up=new URLSearchParams(location.search),rt=up.get('purchase');
-if(rt&&/^[a-f0-9]{64}$/.test(rt)){pending={token:rt};delivered=false;saveToken(rt);history.replaceState(null,'',location.pathname);checkAndFill(rt).catch(e=>shopMsg(e.message,true));}
+const previous=readRecovery();
+const rt=new URLSearchParams(location.search).get('purchase');
+let saved;
+try{saved=sessionStorage.getItem('kami-shop-token');}catch{}
+const token=validToken(rt)?rt:previous?.token;
+const linkToken=token||(validToken(saved)?saved:null);
+if(linkToken){
+  recoveryLink=document.createElement('a');
+  recoveryLink.dataset.token=linkToken;
+  recoveryLink.className='payment-recovery-link';
+  recoveryLink.textContent='恢复上次付款记录 ↗';
+  recoveryLink.href='payment/?purchase='+linkToken;
+  document.getElementById('redeemPanel').prepend(recoveryLink);
+}
+if(token){
+  pending={token,restoring:true};
+  if(validToken(rt)){
+    saveToken(token);
+    history.replaceState(null,'',location.pathname);
+  }
+  remember(token);
+  checkAndFill(token).catch(e=>shopMsg(e.message,true));
+}
 fetchPurchaseCatalog().then(v=>{const visible=(v.enabled===true||v.enabled===1)&&Array.isArray(v.products)&&v.products.some(p=>p.available===true||p.available===1);row.hidden=!visible;msgEl.hidden=!visible;}).catch(()=>{row.hidden=true;msgEl.hidden=true;});
 })();
 
@@ -207,12 +531,45 @@ fetchPurchaseCatalog().then(v=>{const visible=(v.enabled===true||v.enabled===1)&
 const tutorial=document.createElement('section');tutorial.id='tutorialPanel';tutorial.hidden=true;
 tutorial.innerHTML='<div class="tutorial-heading"><h2>使用教程</h2><span>两步完成充值</span></div><article class="tutorial-item"><b>1</b><div><h3>输入卡密，或直接在线购买</h3><p>已有平台卡密直接输入；在线付款成功后，卡密会自动填回充值页。</p></div></article><article class="tutorial-item"><b>2</b><div><h3>获取并填写 Session，然后提交</h3><p>先登录要充值的 ChatGPT 账号，点击 <a href="https://chatgpt.com/api/auth/session" target="_blank" rel="noopener noreferrer">获取 Session ↗</a>，复制完整内容填入，或导入 TXT / DOCX 文件。核对充值账号后确认兑换，页面将自动更新进度。</p></div></article>';
 redeemPanel.after(tutorial);
-const tutorialNav=document.getElementById('tutorialNav');tutorialNav.addEventListener('click',()=>{setNav(tutorialNav);redeemPanel.hidden=true;progressPanel.hidden=true;queryTitle.hidden=true;querySubtitle.hidden=true;queryField.hidden=true;tutorial.hidden=false;});
-for(const id of ['redeemNav','queryNav'])document.getElementById(id).addEventListener('click',()=>tutorial.hidden=true);
+const contact=document.getElementById('contactPanel');
+const qr=document.getElementById('supportQr'), hint=document.getElementById('scanHint');
+qr.onload=()=>{qr.hidden=false;hint.textContent='微信扫一扫，添加客服';};
+qr.onerror=()=>{hint.textContent='二维码暂不可用，请通过邮箱联系';};
+for(const [id,panel] of [['tutorialNav',tutorial],['contactNav',contact]]){
+  const nav=document.getElementById(id);
+  nav.addEventListener('click',()=>{
+    setNav(nav);
+    for(const item of [redeemPanel,progressPanel,queryTitle,querySubtitle,queryField,tutorial,contact]) item.hidden=item!==panel;
+    if(panel===contact){
+      qr.hidden=true;
+      hint.textContent='正在加载二维码…';
+      qr.src='/api/contact/wechat';
+    }
+  });
+}
+for(const id of ['redeemNav','queryNav'])document.getElementById(id).addEventListener('click',()=>{
+  tutorial.hidden=contact.hidden=true;
+});
+const copySupport=document.getElementById('copySupport');
+let copyReset;
+copySupport.addEventListener('click',async()=>{
+  const email=document.getElementById('supportEmail');
+  try{
+    await navigator.clipboard.writeText(email.textContent);
+    copySupport.textContent='已复制';
+  }catch{
+    window.getSelection().selectAllChildren(email);
+    copySupport.textContent='请手动复制';
+  }
+  clearTimeout(copyReset);
+  copyReset=setTimeout(()=>copySupport.textContent='复制邮箱',2200);
+});
+
+
 const single=document.getElementById('singleLookup'),batch=document.getElementById('batchLookup');
 function lookupMode(multi){single.classList.toggle('selected',!multi);batch.classList.toggle('selected',multi);cards.classList.toggle('batch-input',multi);cards.placeholder=multi?'每行一个平台卡密或订单号，最多 200 个':'输入平台卡密或本地订单号';}
 single.addEventListener('click',()=>lookupMode(false));batch.addEventListener('click',()=>lookupMode(true));lookupMode(false);
-</script></body></html>
+</script><script>(()=>{const guideMarkup="<section class=\"illustrated-guide\" aria-labelledby=\"illustratedGuideTitle\"><div class=\"illustrated-heading\"><h3 id=\"illustratedGuideTitle\">图文操作示意（点击图片可放大查看）</h3><p>先复制完整 Session，再粘贴回充值框</p></div><div class=\"illustrated-grid\"><figure><figcaption><strong><i>1</i>获取并复制 Session</strong><p>打开 Session 页面，按 Ctrl+A 全选并 Ctrl+C 复制（Mac 使用 ⌘A / ⌘C）。</p></figcaption><button type=\"button\" class=\"tutorial-image\" aria-label=\"放大查看：获取并复制 Session\"><img src=\"images/tutorial/session-copy.png\" alt=\"获取并复制 Session 操作截图\" width=\"1920\" height=\"1163\" loading=\"lazy\"></button></figure><span class=\"tutorial-arrow\" aria-hidden=\"true\">→</span><figure><figcaption><strong><i>2</i>粘贴到输入框并充值</strong><p>返回兑换页，将完整内容粘贴到 Session 输入框，点击「开始充值」。</p></figcaption><button type=\"button\" class=\"tutorial-image\" aria-label=\"放大查看：粘贴到输入框并充值\"><img src=\"images/tutorial/session-paste.png\" alt=\"将复制的 Session 粘贴到输入框，再点击开始充值的操作截图\" width=\"1454\" height=\"1542\" loading=\"lazy\"></button></figure></div></section>";const host=document.querySelector('#tutorialPage .card')||document.getElementById('tutorialPanel');if(!host)return;host.insertAdjacentHTML('beforeend',guideMarkup);const dialog=document.createElement('dialog');dialog.className='tutorial-lightbox';dialog.setAttribute('aria-label','操作示意大图');dialog.innerHTML='<header><strong></strong><button type="button" autofocus>关闭 ×</button></header><img alt="">';document.body.append(dialog);const image=dialog.querySelector('img');host.querySelectorAll('.tutorial-image').forEach(button=>button.addEventListener('click',()=>{const thumbnail=button.querySelector('img');image.src=thumbnail.src;image.alt=thumbnail.alt;dialog.querySelector('strong').textContent=button.closest('figure').querySelector('strong').textContent;dialog.showModal();}));dialog.querySelector('button').addEventListener('click',()=>dialog.close());dialog.addEventListener('click',event=>{if(event.target!==dialog)return;const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();});})();</script></body></html>
 
 
 

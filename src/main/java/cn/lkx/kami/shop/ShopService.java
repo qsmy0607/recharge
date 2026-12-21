@@ -58,12 +58,20 @@ public class ShopService {
         return Map.of("enabled", enabled ? 1 : 0, "products", catalog);
     }
 
+    // Keep catalog, checkout eligibility and allocation in agreement.
+    private static final String SELLABLE_CARDS =
+            " FROM platform_cards p " +
+            "JOIN card_inventory i ON i.id=p.inventory_id " +
+            "JOIN inventory_denominations d ON d.inventory_id=i.id " +
+            "LEFT JOIN card_inventory_meta m ON m.inventory_id=i.id " +
+            "LEFT JOIN orders r ON r.card_hash=i.card_hash " +
+            "LEFT JOIN shop_orders o ON o.platform_card_id=p.id " +
+            "WHERE p.state='ACTIVE' AND p.manually_issued=FALSE AND d.usd_value=? AND o.id IS NULL " +
+            "AND NOT EXISTS (SELECT 1 FROM upstream_card_issues u WHERE u.inventory_id=i.id) AND r.id IS NULL AND COALESCE(m.deleted,FALSE)=FALSE AND m.email_enc IS NULL";
+
     long availableStock(int usdValue) {
         Long count = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM platform_cards p " +
-                "JOIN inventory_denominations d ON d.inventory_id=p.inventory_id " +
-                "LEFT JOIN shop_orders o ON o.platform_card_id=p.id " +
-                "WHERE p.state='ACTIVE' AND d.usd_value=? AND o.id IS NULL",
+                "SELECT COUNT(*)" + SELLABLE_CARDS,
                 Long.class, usdValue);
         return count == null ? 0 : count;
     }
@@ -198,11 +206,7 @@ public class ShopService {
         if (orders.isEmpty() || !"PAID_WAIT_CARD".equals(orders.get(0).get("state"))) return;
 
         List<Map<String, Object>> cards = jdbc.queryForList(
-                "SELECT p.id FROM platform_cards p " +
-                "JOIN inventory_denominations d ON d.inventory_id=p.inventory_id " +
-                "LEFT JOIN shop_orders o ON o.platform_card_id=p.id " +
-                "WHERE p.state='ACTIVE' AND d.usd_value=? AND o.id IS NULL " +
-                "ORDER BY p.id ASC LIMIT 1 FOR UPDATE SKIP LOCKED",
+                "SELECT p.id" + SELLABLE_CARDS + " ORDER BY p.id ASC LIMIT 1 FOR UPDATE SKIP LOCKED",
                 usdValue);
         if (cards.isEmpty()) return;
 
@@ -282,20 +286,24 @@ public class ShopService {
         jdbc.update("DELETE FROM shop_products WHERE id=?", id);
     }
 
-    public Map<String, Object> adminOrders() {
+    public Map<String, Object> adminOrders(int page, int pageSize) {
+        cn.lkx.kami.service.AdminCardQueries.validatePage(page, pageSize);
+        long total = jdbc.queryForObject("SELECT COUNT(*) FROM shop_orders WHERE state='READY'", Long.class);
+        int actualPage = (int) Math.min(page, Math.max(1, (total + pageSize - 1) / pageSize));
         List<Map<String, Object>> rows = jdbc.queryForList(
-                "SELECT o.order_no, p.name AS product_name, o.price_cents, o.pay_type, o.state, " +
+                "SELECT o.order_no, o.usd_value, p.name AS product_name, o.price_cents, o.pay_type, o.state, " +
                 "o.gateway_trade_no, o.created_at, o.paid_at, pc.masked AS card_masked, pc.card_enc " +
                 "FROM shop_orders o " +
                 "LEFT JOIN shop_products p ON p.id=o.product_id " +
                 "LEFT JOIN platform_cards pc ON pc.id=o.platform_card_id " +
-                "ORDER BY o.created_at DESC LIMIT 200");
+                "WHERE o.state='READY' ORDER BY o.created_at DESC, o.id DESC LIMIT ? OFFSET ?",
+                pageSize, (actualPage - 1) * pageSize);
         for (Map<String, Object> row : rows) {
             byte[] enc = (byte[]) row.remove("card_enc");
             if ("READY".equals(row.get("state")) && enc != null)
                 row.put("card_code", crypto.decrypt(enc));
         }
-        return Map.of("items", rows);
+        return Map.of("items", rows, "total", total, "page", actualPage, "pageSize", pageSize);
     }
 
     // ── 辅助 ─────────────────────────────────────────────────────────────────

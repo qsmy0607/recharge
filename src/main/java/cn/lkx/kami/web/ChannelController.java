@@ -16,8 +16,19 @@ public class ChannelController {
     public ChannelController(ChannelOrderService service) { this.service = service; }
 
     @PostMapping("/cards/query")
-    public ApiResp<ChannelCard> card(@PathVariable String channel, @RequestBody @Valid CardReq req) {
-        return ApiResp.ok(service.verifyCard(channel, req.cardCode()));
+    public ApiResp<?> card(@PathVariable String channel, @RequestBody @Valid CardReq req) {
+        var result=service.verifyCard(channel, req.cardCode());
+        var response=new java.util.LinkedHashMap<String,Object>();
+        response.put("productName",result.productName());
+        response.put("status",result.status());
+        response.put("masked",result.masked());
+        response.put("emailMasked",result.emailMasked());
+        response.put("rechargeStatus",result.rechargeStatus());
+        response.put("usdValue",result.usdValue());
+        response.put("completedAt",result.completedAt());
+        if(result.allowExistingPlus()) response.put("allowExistingPlus",true);
+        if(result.easySub()) response.put("easySub",true);
+        return ApiResp.ok(response);
     }
 
     @PostMapping("/session/verify")
@@ -35,7 +46,7 @@ public class ChannelController {
         return ApiResp.ok(service.query(channel, req.cardCode(), req.upstreamOrderId()));
     }
 
-    public record CardReq(@NotBlank String cardCode) { }
-    public record SessionReq(@NotBlank String cardCode, @NotBlank String sessionJson) { }
-    public record QueryReq(@NotBlank String cardCode, String upstreamOrderId) { }
+    public record CardReq(@NotBlank String cardCode) implements RedemptionRequestGuard.CardInput { }
+    public record SessionReq(@NotBlank String cardCode, @NotBlank String sessionJson) implements RedemptionRequestGuard.CardInput { }
+    public record QueryReq(@NotBlank String cardCode, String upstreamOrderId) implements RedemptionRequestGuard.CardInput { }
 }

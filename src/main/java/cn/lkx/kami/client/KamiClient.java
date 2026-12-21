@@ -1,7 +1,7 @@
 package cn.lkx.kami.client;
 
 import cn.lkx.kami.config.KamiProperties;
-import com.fasterxml.jackson.core.JsonProcessingException;
+import java.io.IOException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
@@ -19,7 +19,7 @@ import java.util.Map;
 /**
  * 上游 API 客户端。所有请求都从服务端发起，携带的是服务器的固定出口 IP。
  *
- * <p>注意 route 直接拼进 query，绝不能由外部输入拼接（本类内 route 全部是常量）。
+ * Gateway V2 的六个接口统一使用服务端买家密钥。
  */
 @Component
 public class KamiClient {
@@ -29,68 +29,81 @@ public class KamiClient {
     private final RestClient http;
     private final ObjectMapper mapper;
     private final String baseUrl;
+    private final String buyerSecret;
 
     public KamiClient(RestClient kamiRestClient, ObjectMapper mapper, KamiProperties props) {
         this.http = kamiRestClient;
         this.mapper = mapper;
-        this.baseUrl = trimTrailingSlash(props.getBaseUrl());
+        String root = trimTrailingSlash(props.getBaseUrl());
+        this.baseUrl = root.endsWith("/gateway/v2") ? root : root + "/gateway/v2";
+        this.buyerSecret = props.getBuyerSecret() == null ? "" : props.getBuyerSecret().strip();
     }
 
     public KamiDtos.CardQueryResp queryCard(String cardCode) {
         Map<String, Object> body = new LinkedHashMap<>();
-        body.put("card_code", cardCode);
-        return post("v1/card/query", body, KamiDtos.CardQueryResp.class);
+        body.put("voucher_code", cardCode);
+        return post("voucher/inspect", body, KamiDtos.CardQueryResp.class);
     }
 
     public KamiDtos.SessionVerifyResp verifySession(String cardCode, String sessionJson) {
         Map<String, Object> body = new LinkedHashMap<>();
-        body.put("card_code", cardCode);
+        body.put("voucher_code", cardCode);
         body.put("session_json", sessionJson);
-        return post("v1/session/verify", body, KamiDtos.SessionVerifyResp.class);
+        return post("session/check", body, KamiDtos.SessionVerifyResp.class);
     }
 
     public KamiDtos.SubmitResp submit(String cardCode, String sessionJson) {
         Map<String, Object> body = new LinkedHashMap<>();
-        body.put("card_code", cardCode);
+        body.put("voucher_code", cardCode);
         body.put("session_json", sessionJson);
-        return post("v1/recharge/submit", body, KamiDtos.SubmitResp.class);
+        return post("redeem/create", body, KamiDtos.SubmitResp.class);
     }
 
     public KamiDtos.OrderQueryResp queryOrder(String cardCode, long orderId) {
         Map<String, Object> body = new LinkedHashMap<>();
-        body.put("card_code", cardCode);
+        body.put("voucher_code", cardCode);
         body.put("order_id", orderId);
-        return post("v1/order/query", body, KamiDtos.OrderQueryResp.class);
+        return post("order/status", body, KamiDtos.OrderQueryResp.class);
     }
 
     public KamiDtos.OrderQueryResp confirm(String cardCode, long orderId, boolean accepted,
                                            String nonce, String ackText) {
         Map<String, Object> body = new LinkedHashMap<>();
-        body.put("card_code", cardCode);
+        body.put("voucher_code", cardCode);
         body.put("order_id", orderId);
         body.put("accepted", accepted);
         body.put("nonce", nonce);
         body.put("ack_text", ackText == null ? "" : ackText);
-        return post("v1/recharge/confirm", body, KamiDtos.OrderQueryResp.class);
+        return post("redeem/confirm", body, KamiDtos.OrderQueryResp.class);
     }
 
     public KamiDtos.OrderQueryResp queue(String cardCode, long orderId, boolean enabled, Boolean ackPaid) {
         Map<String, Object> body = new LinkedHashMap<>();
-        body.put("card_code", cardCode);
+        body.put("voucher_code", cardCode);
         body.put("order_id", orderId);
         body.put("enabled", enabled);
-        if (enabled && ackPaid != null) {
-            body.put("ack_paid", ackPaid);
+        if (enabled) {
+            body.put("ack_paid", Boolean.TRUE.equals(ackPaid));
         }
-        return post("v1/recharge/queue", body, KamiDtos.OrderQueryResp.class);
+        return post("redeem/queue", body, KamiDtos.OrderQueryResp.class);
     }
 
     private <T> T post(String route, Map<String, Object> body, Class<T> type) {
+        if (!buyerSecret.matches("[A-Z0-9]{16}")) {
+            throw new KamiException(503, route, "充值服务买家密钥未配置或格式不正确，请联系管理员");
+        }
+        URI endpoint = URI.create(baseUrl + "/" + route);
+        if (!"https".equalsIgnoreCase(endpoint.getScheme()) || endpoint.getHost()==null
+                || endpoint.getRawUserInfo()!=null || !"/gateway/v2/".concat(route).equals(endpoint.getPath())
+                || endpoint.getQuery()!=null || endpoint.getFragment()!=null) {
+            throw new KamiException(503, route, "充值服务地址配置不正确，请联系管理员");
+        }
         String raw;
         try {
             raw = http.post()
-                    .uri(URI.create(baseUrl + "/partner-api.php?route=" + route))
-                    .contentType(MediaType.APPLICATION_JSON)
+                    .uri(endpoint)
+                    .header("X-Buyer-Secret", buyerSecret)
+                    .contentType(new MediaType(MediaType.APPLICATION_JSON, java.nio.charset.StandardCharsets.UTF_8))
                     .accept(MediaType.APPLICATION_JSON)
                     .body(body)
                     .retrieve()
@@ -109,8 +122,11 @@ public class KamiClient {
             if (node == null || !node.isObject()) {
                 throw new KamiException(502, route, "上游返回内容缺失或格式异常，结果待核验");
             }
-            if (node.hasNonNull("error")) {
-                String message = node.get("error").asText();
+            if (!node.path("ok").isBoolean()) {
+                throw new KamiException(502, route, "上游未返回有效结果，待核验");
+            }
+            if (!node.path("ok").booleanValue() || !node.path("error").asText("").isBlank()) {
+                String message = safeError(node.path("error").asText(""));
                 log.warn("上游业务错误 route={}", route);
                 throw new KamiException(422, route, message);
             }
@@ -118,10 +134,27 @@ public class KamiClient {
                     && (!node.hasNonNull("order") || !node.get("order").isObject())) {
                 throw new KamiException(502, route, "上游未返回订单，结果待核验");
             }
-            return mapper.treeToValue(node, type);
-        } catch (JsonProcessingException e) {
+            if (type == KamiDtos.SessionVerifyResp.class) {
+                JsonNode preview = node.path("preview");
+                if (!preview.isObject() || preview.path("email").asText("").isBlank())
+                    throw new KamiException(502, route, "账号预检信息不完整");
+                if (preview.path("isDelinquent").asBoolean() || node.path("isDelinquent").asBoolean()
+                        || "delinquent".equalsIgnoreCase(preview.path("billing_status").asText()))
+                    throw new KamiException(422, route, "账号存在欠费，请结清后再充值");
+            }
+            return mapper.readerFor(type).without(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+                    .readValue(node);
+        } catch (IOException e) {
             throw new KamiException(502, route, "上游返回内容无法解析");
         }
+    }
+
+    private String safeError(String error) {
+        if (error.contains(buyerSecret) || error.contains("密钥") || error.toLowerCase(java.util.Locale.ROOT).contains("secret"))
+            return "买家密钥校验失败，请联系管理员核对卡密归属";
+        if (error.contains("欠费") || error.toLowerCase(java.util.Locale.ROOT).contains("delinquent"))
+            return "账号存在欠费，请结清后再充值";
+        return error.isBlank() ? "上游请求未通过" : error;
     }
 
     private String extractError(String body) {
@@ -131,7 +164,7 @@ public class KamiClient {
         try {
             JsonNode node = mapper.readTree(body);
             if (node.hasNonNull("error")) {
-                return node.get("error").asText();
+                return safeError(node.get("error").asText());
             }
         } catch (Exception ignored) {
             // 非 JSON 响应，走下面的兜底文案
@@ -143,6 +176,6 @@ public class KamiClient {
         if (url == null || url.isBlank()) {
             return "https://kami.l-kx.cn";
         }
-        return url.endsWith("/") ? url.substring(0, url.length() - 1) : url;
+        return url.strip().replaceFirst("/+$", "");
     }
 }
