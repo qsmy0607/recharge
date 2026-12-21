@@ -1,11 +1,11 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
-<title>在线购买 · 自助充值</title>
+<title>鍦ㄧ嚎璐拱 路 鑷姪鍏呭€?/title>
 <style>
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:radial-gradient(ellipse at top left,#f1edff,#edf1f7 65%);color:#29374e;font:14px/1.75 system-ui,"Microsoft YaHei",sans-serif}
@@ -89,47 +89,46 @@ dialog h2{margin:0;font-size:18px}
 <body>
 <main>
   <header>
-    <b class="mark"><span class="brand-icon">ChatGPT</span>自助充值</b>
-    <a href="../">← 返回充值页</a>
+    <b class="mark"><span class="brand-icon">ChatGPT</span>鑷姪鍏呭€?/b>
+    <a href="../">鈫?杩斿洖鍏呭€奸〉</a>
   </header>
-  <h1>在线购买并充值</h1>
-  <p>付款成功后自动发回平台卡密，再到充值页填写 Session 并核对邮箱。</p>
+  <p>浠樻鎴愬姛鍚庤嚜鍔ㄥ彂鍥炲钩鍙板崱瀵嗭紝鍐嶅埌鍏呭€奸〉濉啓 Session 骞舵牳瀵归偖绠便€?/p>
 
-  <div class="purchase-steps"><span>1 选择套餐</span><span>2 扫码支付</span><span>3 返回充值</span></div><section id="chooseSection">
-    <h2>选择套餐</h2>
-    <div id="plansBox" class="plans" role="radiogroup" aria-label="充值套餐"></div>
-    <h2>接收订单的邮箱</h2><input id="receiptEmail" type="email" autocomplete="email" maxlength="254" required placeholder="请输入邮箱，用于接收订单与平台卡密"><p style="color:#dc2626;font-weight:700">此邮箱仅用于接收购买信息，不代表实际充值账号。</p>
-    <h2>支付方式</h2>
-    <div class="methods" role="radiogroup" aria-label="支付方式">
+  <div class="purchase-steps"><span>1 閫夋嫨濂楅</span><span>2 鎵爜鏀粯</span><span>3 杩斿洖鍏呭€?/span></div><section id="chooseSection">
+    <h2>閫夋嫨濂楅</h2>
+    <div id="plansBox" class="plans" role="radiogroup" aria-label="鍏呭€煎椁?></div>
+    <h2>鎺ユ敹璁㈠崟鐨勯偖绠?/h2><input id="receiptEmail" type="email" autocomplete="email" maxlength="254" required placeholder="璇疯緭鍏ラ偖绠憋紝鐢ㄤ簬鎺ユ敹璁㈠崟涓庡钩鍙板崱瀵?><p style="color:#dc2626;font-weight:700">姝ら偖绠变粎鐢ㄤ簬鎺ユ敹璐拱淇℃伅锛屼笉浠ｈ〃瀹為檯鍏呭€艰处鍙枫€?/p>
+    <h2>鏀粯鏂瑰紡</h2>
+    <div class="methods" role="radiogroup" aria-label="鏀粯鏂瑰紡">
       <button type="button" class="method" data-method="alipay" role="radio" aria-checked="true">
-        <span class="method-icon alipay-icon">支</span>支付宝
+        <span class="method-icon alipay-icon">鏀?/span>鏀粯瀹?
       </button>
     </div>
     <div class="checkout-actions">
-      <span class="total">实付金额<strong id="totalPrice">—</strong></span>
-      <button id="payBtn" type="button" disabled>立即支付 →</button>
+      <span class="total">瀹炰粯閲戦<strong id="totalPrice">鈥?/strong></span>
+      <button id="payBtn" type="button" disabled>绔嬪嵆鏀粯 鈫?/button>
     </div>
   </section>
 
   <section id="orderSection" hidden>
     <div class="info">
-      <div><span>订单号</span><strong id="orderNo"></strong></div>
-      <div><span>套餐</span><strong id="orderName"></strong></div>
-      <div><span>实付</span><strong id="orderPrice"></strong></div>
+      <div><span>璁㈠崟鍙?/span><strong id="orderNo"></strong></div>
+      <div><span>濂楅</span><strong id="orderName"></strong></div>
+      <div><span>瀹炰粯</span><strong id="orderPrice"></strong></div>
     </div>
-    <div id="statusBox" class="status-box status-wait" role="status" aria-live="polite">等待支付…</div>
+    <div id="statusBox" class="status-box status-wait" role="status" aria-live="polite">绛夊緟鏀粯鈥?/div>
     <div class="actions">
-      <button id="checkoutBtn" type="button" hidden>继续支付 →</button>
-      <button id="refreshBtn" class="secondary" type="button">刷新结果</button>
+      <button id="checkoutBtn" type="button" hidden>缁х画鏀粯 鈫?/button>
+      <button id="refreshBtn" class="secondary" type="button">鍒锋柊缁撴灉</button>
     </div>
     <div id="readySection" hidden>
-      <h2>你的充值卡密</h2>
-      <div class="info"><div id="cardCode" role="region" aria-label="充值卡密"></div></div>
+      <h2>浣犵殑鍏呭€煎崱瀵?/h2>
+      <div class="info"><div id="cardCode" role="region" aria-label="鍏呭€煎崱瀵?></div></div>
       <div class="actions">
-        <a id="fillBtn" class="button" href="../">返回充值页并填入 →</a>
-        <button id="copyBtn" class="secondary" type="button">复制卡密</button>
+        <a id="fillBtn" class="button" href="../">杩斿洖鍏呭€奸〉骞跺～鍏?鈫?/a>
+        <button id="copyBtn" class="secondary" type="button">澶嶅埗鍗″瘑</button>
       </div>
-      <p><small>请妥善保管此卡密，到充值页粘贴后完成验证即可充值。</small></p>
+      <p><small>璇峰Ε鍠勪繚绠℃鍗″瘑锛屽埌鍏呭€奸〉绮樿创鍚庡畬鎴愰獙璇佸嵆鍙厖鍊笺€?/small></p>
     </div>
   </section>
 
@@ -138,16 +137,16 @@ dialog h2{margin:0;font-size:18px}
 
 <dialog id="qrDialog" aria-labelledby="qrTitle">
   <div class="modal-top">
-    <h2 id="qrTitle">扫码支付</h2>
-    <button class="close" id="closeQr" aria-label="关闭弹窗">×</button>
+    <h2 id="qrTitle">鎵爜鏀粯</h2>
+    <button class="close" id="closeQr" aria-label="鍏抽棴寮圭獥">脳</button>
   </div>
   <div class="qr-body">
-    <div class="qr-box" id="qrBox" role="img" aria-label="付款二维码"></div>
+    <div class="qr-box" id="qrBox" role="img" aria-label="浠樻浜岀淮鐮?></div>
     <div class="qr-amount" id="qrAmount"></div>
-    <p class="qr-caption">请使用支付宝扫码，付款后请勿重复支付。</p>
+    <p class="qr-caption">璇蜂娇鐢ㄦ敮浠樺疂鎵爜锛屼粯娆惧悗璇峰嬁閲嶅鏀粯銆?/p>
     <div id="qrMsg" style="font-size:12px;color:#8b99ae;min-height:16px;" role="status" aria-live="polite"></div>
     <div class="modal-actions">
-      <button id="qrRefreshBtn" class="secondary" type="button">我已付款，刷新结果</button>
+      <button id="qrRefreshBtn" class="secondary" type="button">鎴戝凡浠樻锛屽埛鏂扮粨鏋?/button>
     </div>
   </div>
 </dialog>
@@ -165,7 +164,7 @@ function renderQr(text) {
     qr.make();
     box.innerHTML = qr.createSvgTag(6, 0);
   } catch(e) {
-    box.textContent = '二维码生成失败，请刷新重试';
+    box.textContent = '浜岀淮鐮佺敓鎴愬け璐ワ紝璇峰埛鏂伴噸璇?;
   }
 }
 
@@ -190,16 +189,16 @@ async function api(path, body) {
     cache: 'no-store'
   });
   const d = await r.json();
-  if (!r.ok||!d.ok) throw Object.assign(new Error(d.error || '请求失败'), {httpStatus: r.status});
+  if (!r.ok||!d.ok) throw Object.assign(new Error(d.error || '璇锋眰澶辫触'), {httpStatus: r.status});
   return d.data;
 }
 
-// ── 产品 ──────────────────────────────────────────────────────────────────
+// 鈹€鈹€ 浜у搧 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
 function selectProduct(p) {
   selectedProduct = p;
   document.querySelectorAll('.plan').forEach(el =>
     el.setAttribute('aria-checked', String(el.dataset.id === String(p.id))));
-  document.getElementById('totalPrice').textContent = '¥' + p.price;
+  document.getElementById('totalPrice').textContent = '楼' + p.price;
   document.getElementById('payBtn').disabled = false;
 }
 
@@ -214,11 +213,11 @@ const catalogRequest=api('catalog').then(data=>({data}),error=>({error}));
 async function loadCatalog() {
   const box = document.getElementById('plansBox');
   box.setAttribute('aria-busy', 'true');
-  box.textContent = '正在加载套餐…';
+  box.textContent = '姝ｅ湪鍔犺浇濂楅鈥?;
   try {
     const response=await catalogRequest;if(response.error)throw response.error;const data=response.data;
     if (!data.enabled || !data.products.length) {
-      msg('在线购买暂未开放，请联系管理员获取卡密。', true);
+      msg('鍦ㄧ嚎璐拱鏆傛湭寮€鏀撅紝璇疯仈绯荤鐞嗗憳鑾峰彇鍗″瘑銆?, true);
       document.getElementById('chooseSection').hidden = true;
       return;
     }
@@ -227,26 +226,26 @@ async function loadCatalog() {
       const btn = document.createElement('button');
       btn.type = 'button'; btn.className = 'plan'; btn.dataset.id = p.id;
       btn.setAttribute('role', 'radio'); btn.setAttribute('aria-checked', 'false');
-      const name=document.createElement('b');name.textContent=p.name;const price=document.createElement('strong');price.textContent = '¥' + p.price + '/月';const description=document.createElement('small');description.textContent='付款后获取充值卡密';const stock=document.createElement('small');stock.textContent=(p.available===true||p.available===1)?'可购买':'联系人工';btn.append(name,price,description,stock);if(p.warrantyPolicy){const policy=document.createElement('span');policy.className='plan-warranty';policy.textContent=p.warrantyPolicy;btn.append(policy);}
+      const name=document.createElement('b');name.textContent=p.name;const price=document.createElement('strong');price.textContent = '楼' + p.price + '/鏈?;const description=document.createElement('small');description.textContent='浠樻鍚庤幏鍙栧厖鍊煎崱瀵?;const stock=document.createElement('small');stock.textContent=(p.available===true||p.available===1)?'鍙喘涔?:'鑱旂郴浜哄伐';btn.append(name,price,description,stock);if(p.warrantyPolicy){const policy=document.createElement('span');policy.className='plan-warranty';policy.textContent=p.warrantyPolicy;btn.append(policy);}
       if (!(p.available===true||p.available===1)) btn.disabled = true;
       btn.addEventListener('click', () => selectProduct(p));
       box.append(btn);
       if(!selectedProduct&&!btn.disabled)selectProduct(p);
     }
   } catch(e) {
-    msg('加载商品失败：' + e.message, true);
+    msg('鍔犺浇鍟嗗搧澶辫触锛? + e.message, true);
   } finally {
     box.removeAttribute('aria-busy');
   }
 }
 
-// ── 建单与支付 ─────────────────────────────────────────────────────────────
+// 鈹€鈹€ 寤哄崟涓庢敮浠?鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
 document.getElementById('payBtn').addEventListener('click', async () => {
   if (!selectedProduct) return;
   const receipt=document.getElementById('receiptEmail');if(!receipt.value.trim()||!receipt.checkValidity()){receipt.reportValidity();receipt.focus();return;}
   const btn = document.getElementById('payBtn');
   btn.disabled = true;
-  msg('正在创建订单…');
+  msg('姝ｅ湪鍒涘缓璁㈠崟鈥?);
   try {
     if (!pending) {
       pending = {
@@ -269,8 +268,8 @@ function showOrder(order, product) {
   document.getElementById('chooseSection').hidden = true;
   document.getElementById('orderSection').hidden = false;
   document.getElementById('orderNo').textContent = order.orderNo || '';
-  document.getElementById('orderName').textContent = product ? product.name : (order.productName || '正在读取套餐信息');
-  document.getElementById('orderPrice').textContent = product ? '¥' + product.price : (order.price || order.money ? '¥'+(order.price||order.money) : '以支付订单金额为准');
+  document.getElementById('orderName').textContent = product ? product.name : (order.productName || '姝ｅ湪璇诲彇濂楅淇℃伅');
+  document.getElementById('orderPrice').textContent = product ? '楼' + product.price : (order.price || order.money ? '楼'+(order.price||order.money) : '浠ユ敮浠樿鍗曢噾棰濅负鍑?);
   updateStatusBox(order);
 }
 
@@ -297,17 +296,17 @@ function showCard(code) {
         {type: 'kami-shop-ready', token: pending?.token, cardCode: code}, location.origin);
     } catch {}
   } else if(pending?.token) {
-    document.getElementById('statusBox').textContent='支付成功，正在返回充值页并填入卡密…';
+    document.getElementById('statusBox').textContent='鏀粯鎴愬姛锛屾鍦ㄨ繑鍥炲厖鍊奸〉骞跺～鍏ュ崱瀵嗏€?;
     setTimeout(()=>location.replace('../?purchase='+encodeURIComponent(pending.token)),800);
   }
 }
 
-// ── 二维码 ─────────────────────────────────────────────────────────────────
+// 鈹€鈹€ 浜岀淮鐮?鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
 async function openCheckout() {
   try {
     const qr = await api('checkout', {token: pending.token});
     renderQr(qr.qrCode);
-    document.getElementById('qrAmount').textContent = '¥' + qr.money;
+    document.getElementById('qrAmount').textContent = '楼' + qr.money;
     document.getElementById('qrMsg').textContent = '';
     qrDialog.showModal();
     startPoll();
@@ -326,10 +325,10 @@ async function pollOnce() {
     const order = await api('status', {token: pending.token});
     updateStatusBox(order);
     if (order.state === 'READY' && order.cardCode) {
-      document.getElementById('qrMsg').textContent = '支付成功，卡密已准备好！';
+      document.getElementById('qrMsg').textContent = '鏀粯鎴愬姛锛屽崱瀵嗗凡鍑嗗濂斤紒';
       showCard(order.cardCode);
     } else if (order.state === 'PAID_WAIT_CARD') {
-      document.getElementById('qrMsg').textContent = '支付已确认，正在分配卡密…';
+      document.getElementById('qrMsg').textContent = '鏀粯宸茬‘璁わ紝姝ｅ湪鍒嗛厤鍗″瘑鈥?;
     }
   } catch(e) {
     if (e.httpStatus !== 404) msg(e.message, true);
@@ -350,19 +349,19 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden && pending && !delivered) startPoll();
 });
 
-// ── 复制 ───────────────────────────────────────────────────────────────────
+// 鈹€鈹€ 澶嶅埗 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
 document.getElementById('copyBtn').addEventListener('click', async () => {
   const code = document.getElementById('cardCode').textContent.trim();
   try {
     await navigator.clipboard.writeText(code);
-    document.getElementById('copyBtn').textContent = '已复制 ✓';
-    setTimeout(() => { document.getElementById('copyBtn').textContent = '复制卡密'; }, 2000);
+    document.getElementById('copyBtn').textContent = '宸插鍒?鉁?;
+    setTimeout(() => { document.getElementById('copyBtn').textContent = '澶嶅埗鍗″瘑'; }, 2000);
   } catch {
-    prompt('请手动复制卡密：', code);
+    prompt('璇锋墜鍔ㄥ鍒跺崱瀵嗭細', code);
   }
 });
 
-// ── 初始化 ─────────────────────────────────────────────────────────────────
+// 鈹€鈹€ 鍒濆鍖?鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
 const urlParams = new URLSearchParams(location.search);
 const restoreToken = urlParams.get('purchase');
 if (restoreToken && /^[a-f0-9]{64}$/.test(restoreToken)) {
@@ -372,19 +371,19 @@ if (restoreToken && /^[a-f0-9]{64}$/.test(restoreToken)) {
 
   document.getElementById('chooseSection').hidden = true;
   document.getElementById('orderSection').hidden = true;
-  msg('正在检查购买记录…');
+  msg('姝ｅ湪妫€鏌ヨ喘涔拌褰曗€?);
   api('status', {token: restoreToken}).then(order => {
-    if(!order||typeof order.orderNo!=='string'||!order.orderNo)throw new Error('订单响应缺少订单号，请联系管理员核验');
+    if(!order||typeof order.orderNo!=='string'||!order.orderNo)throw new Error('璁㈠崟鍝嶅簲缂哄皯璁㈠崟鍙凤紝璇疯仈绯荤鐞嗗憳鏍搁獙');
     msg('');showOrder(order);
     if (!delivered) startPoll();
   }).catch(e => {
     if(e.httpStatus===404){document.getElementById('chooseSection').hidden=false;document.getElementById('orderSection').hidden=true;msg('');loadCatalog();}
-    else{msg('恢复订单失败：'+e.message+'。请刷新重试，勿重复付款。',true);}
+    else{msg('鎭㈠璁㈠崟澶辫触锛?+e.message+'銆傝鍒锋柊閲嶈瘯锛屽嬁閲嶅浠樻銆?,true);}
   });
 } else {
   loadCatalog();
 }
-// 通知 opener 页面已加载（bridge.js 监听）
+// 閫氱煡 opener 椤甸潰宸插姞杞斤紙bridge.js 鐩戝惉锛?
 try {
   if (window.opener) {
     const t = urlParams.get('t');
@@ -394,3 +393,4 @@ try {
 </script>
 </body>
 </html>
+
