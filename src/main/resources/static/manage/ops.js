@@ -1,7 +1,7 @@
 'use strict';
 const opsPanel=(()=>{
  const p=document.getElementById('opsSection');
- p.innerHTML='<div class="ops-head"><div><h2>到期管理</h2><p>服务器续费、证书更新和项目关联</p></div><button id="opsRefresh">↻ 刷新</button></div><div id="opsSummary" class="ops-summary"></div><div class="ops-grid"><section><div class="ops-title"><h3>服务器</h3><button id="addServer">＋ 添加服务器</button></div><div id="opsServers"></div></section><section><div class="ops-title"><h3>证书</h3><button id="addCert">＋ 添加证书</button></div><div id="opsCerts"></div></section></div><section><div class="ops-title"><h3>项目</h3><button id="addProject">＋ 添加项目</button></div><div id="opsProjects"></div></section><dialog id="opsDialog"><form id="opsForm"><h3></h3><div id="opsFields"></div><div class="ops-dialog-actions"><button type="button" id="opsCancel">取消</button><button class="ops-primary">保存</button></div></form></dialog>';
+ p.innerHTML='<div class="ops-head"><div><h2>到期管理</h2><p>到期统计仅包含服务器和证书，不含域名注册到期时间</p></div><button id="opsRefresh">↻ 刷新</button></div><div id="opsSummary" class="ops-summary"></div><div class="ops-grid"><section><div class="ops-title"><h3>服务器</h3><button id="addServer">＋ 添加服务器</button></div><div id="opsServers"></div></section><section><div class="ops-title"><h3>证书</h3><button id="addCert">＋ 添加证书</button></div><div id="opsCerts"></div></section></div><section><div class="ops-title"><h3>项目</h3><button id="addProject">＋ 添加项目</button></div><div id="opsProjects"></div></section><dialog id="opsDialog"><form id="opsForm"><h3></h3><div id="opsFields"></div><div class="ops-dialog-actions"><button type="button" id="opsCancel">取消</button><button class="ops-primary">保存</button></div></form></dialog>';
  const $=id=>document.getElementById(id);let data,kind,item;
  function status(date){if(!date)return ['未设置','ops-muted'];const n=Math.ceil((Date.parse(date)-Date.parse(data.today))/86400000);if(n<0)return ['已过期','ops-danger'];if(n<=1)return ['1天内到期','ops-danger'];if(n<=3)return ['3天内到期','ops-warn'];if(n<=7)return ['7天内到期','ops-warn'];return ['正常','ops-ok']}
  function eye(host,label,show){
@@ -60,7 +60,20 @@ const opsPanel=(()=>{
  b[2].textContent=server?.name||'未选择';
  masked(b[3],cert?.name,'证书名称');}else{e.innerHTML='<div class="ops-name-info"><b></b><span></span></div><small></small><div class="ops-actions"><button class="ops-edit">编辑</button><button class="ops-delete">删除</button><button class="ops-renew">'+(k==='server'?'已续费':'已更新')+'</button></div>';e.querySelector('small').innerHTML='<b>'+s[0]+'</b><span>到期：'+(v.expiresOn||'未设置')+'</span>';e.querySelector('small').className=s[1];const name=e.querySelector('.ops-name-info b');if(k==='certificate')masked(name,v.name,'证书名称');else name.textContent=v.name;e.querySelector('.ops-name-info > span').textContent=k==='server'?[v.provider,v.region].filter(Boolean).join(' · '):v.type}
  e.querySelector('.ops-edit').onclick=()=>open(k,v);e.querySelector('.ops-delete').onclick=()=>{if(confirm('确定删除这条记录吗？'))fetch('/api/console/ops/'+k+'/'+v.id,{method:'DELETE',headers:{'X-CSRF-Token':csrf},credentials:'same-origin'}).then(load)};if(k!=='project')e.querySelector('.ops-renew').onclick=()=>api('ops/renew/'+k+'/'+v.id,{}).then(load);return e}
- function render(){[['opsServers',data.servers,'server'],['opsCerts',data.certificates,'certificate'],['opsProjects',data.projects,'project']].forEach(([id,items,k])=>$(id).replaceChildren(...items.map(v=>card(v,k))));const all=[...data.servers,...data.certificates],count=x=>all.filter(v=>status(v.expiresOn)[0]===x).length;const stat=(n,label)=>'<div class="ops-stat"><b>'+n+'</b><span>'+label+'</span></div>';$('opsSummary').innerHTML=stat(count('已过期'),'已过期')+stat(count('1天内到期'),'1天内到期')+stat(count('3天内到期'),'3天内到期')+stat(count('7天内到期'),'7天内到期')+stat(data.projects.length,'个项目')}
+ function render(){[['opsServers',data.servers,'server'],['opsCerts',data.certificates,'certificate'],['opsProjects',data.projects,'project']].forEach(([id,items,k])=>$(id).replaceChildren(...items.map(v=>card(v,k))));
+  const groups=[['已过期','已过期'],['1天内到期','今天或明天到期'],['3天内到期','2–3 天后到期'],['7天内到期','4–7 天后到期']];
+  const cards=groups.map(([key,label])=>{
+   const count=items=>items.filter(v=>status(v.expiresOn)[0]===key).length;
+   const servers=count(data.servers),certs=count(data.certificates);
+   if(!servers&&!certs)return '';
+   const parts=[];
+   if(servers)parts.push('服务器 '+servers+' 台');
+   if(certs)parts.push('证书 '+certs+' 张');
+   return '<div class="ops-stat"><b>'+(servers+certs)+'</b><span>'+label+'</span><span>'+parts.join(' · ')+'</span></div>';
+  });
+  $('opsSummary').innerHTML=cards.join('');
+  $('opsSummary').hidden=!$('opsSummary').childElementCount;
+ }
  async function load(){data=await api('ops');render()}
  $('opsForm').onsubmit=async e=>{e.preventDefault();const v=[...$('opsFields').querySelectorAll('input,select')].map(x=>x.originalValue?x.originalValue():x.value);const body=kind==='server'?{id:item.id,name:v[0],provider:v[1],region:v[2],expiresOn:v[3],note:''}:kind==='certificate'?{id:item.id,name:v[0],type:v[1],coveredDomains:v[2],expiresOn:v[3],note:''}:{id:item.id,name:v[0],domain:v[1],serverId:+v[2],certificateId:+v[3],note:''};await api('ops/'+kind,body);$('opsDialog').close();load()};
  $('opsCancel').onclick=()=>$('opsDialog').close();$('opsRefresh').onclick=load;$('addServer').onclick=()=>open('server');$('addCert').onclick=()=>open('certificate');$('addProject').onclick=()=>open('project');return visible=>{p.hidden=!visible;if(visible)load();else{$('opsDialog').close();$('opsFields').replaceChildren();$('opsCerts').replaceChildren();$('opsProjects').replaceChildren()}}

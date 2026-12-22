@@ -285,3 +285,5 @@ button.copy-card-icon:disabled{cursor:default;opacity:1}
 #opsCerts article{flex-wrap:wrap}
 #opsCerts .ops-name-info{min-width:110px}
 @media(max-width:700px){#opsSection .ops-project-row{flex-basis:100%}}
+
+#opsSection .ops-summary{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
