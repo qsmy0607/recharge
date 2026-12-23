@@ -503,6 +503,7 @@ function switchAdminView(view){
  document.querySelector('.breadcrumb').textContent='/ '+(labels[view]||'工作台');
  document.querySelectorAll('[data-section]').forEach(b=>b.classList.toggle('selected',b.dataset.section===view));
  window.scrollTo({top:0,behavior:'instant'});
+ if($('dashboard').hidden)return;
  if(view==='overview')refreshOverviewData();
  if(view==='cardManagement')refreshCardManagement();
  if(view==='orderSection')loadOrders().catch(e=>notify(e.message,true));

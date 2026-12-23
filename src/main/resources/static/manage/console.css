@@ -287,3 +287,5 @@ button.copy-card-icon:disabled{cursor:default;opacity:1}
 @media(max-width:700px){#opsSection .ops-project-row{flex-basis:100%}}
 
 #opsSection .ops-summary{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+#overview:not([hidden]){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.content #overview #stats{margin-bottom:0}
