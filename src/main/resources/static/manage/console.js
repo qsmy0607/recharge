@@ -120,6 +120,22 @@ function addKamiReconciliationNotice(order,dialog){
  section.append(title,hint);
  dialog.querySelector('dl').after(section);
 }
+function formatRechargeAccount(value){
+ if(typeof value!=='string'||value.length<=28)return value;
+ const at=value.indexOf('@');
+ if(at>0&&at<value.length-1){
+  const local=value.slice(0,at),domain=value.slice(at+1);
+  if(domain.length<=16){
+   const keep=Math.min(8,Math.max(4,24-domain.length-5));
+   const head=Math.ceil(keep/2),tail=Math.floor(keep/2);
+   if(local.length>head+tail+2)return local.slice(0,head)+'****'+local.slice(-tail)+'@'+domain;
+  }
+  const parts=domain.split('.');
+  const shortDomain=parts.length>2&&parts.slice(-2).join('.').length<=14?'…'+parts.slice(-2).join('.'):(domain.length>14?'…'+domain.slice(-12):domain);
+  return local.slice(0,Math.min(8,local.length))+'****@'+shortDomain;
+ }
+ return value.slice(0,8)+'****'+value.slice(-10);
+}
 async function loadOrders(){
  const request=++listRequests.orders;const params=new URLSearchParams({page:listPages.orders,pageSize:listSizes.orders,status:$('status').value,email:$('orderEmail').value.trim(),query:$('orderQuery').value.trim(),from:$('orderFrom').value,to:$('orderTo').value,timeField:$('orderTimeField').value});if($('orderPlan').value)params.set('usdValue',$('orderPlan').value);
  const data=await api('recharge-history?'+params);if(request!==listRequests.orders)return;
@@ -131,7 +147,8 @@ async function loadOrders(){
    if(index===1){const badge=document.createElement('span');badge.className='status-badge'+(order.status==='SUCCESS'?' success':'');badge.textContent=value;td.replaceChildren(badge);}
    if(index===2 && order.account){
     const wrap=document.createElement('span');wrap.className='card-copy-inline';
-    const account=document.createElement('span');account.textContent=value;
+    const display=formatRechargeAccount(value);
+    const account=document.createElement('span');account.textContent=display;if(display!==value)account.title=value;
     const copy=document.createElement('button');copy.type='button';copy.className='copy-card copy-card-icon';
     copy.title='复制充值账号';copy.setAttribute('aria-label','复制此记录的充值账号');
     copy.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
@@ -1081,11 +1098,11 @@ async function loadShopOrders(signal){
   if(!completed.length){const p=document.createElement('p');p.style.color='#8a99b0';p.textContent='暂无已完成的支付记录';tbody.append(p);return;}
   const tbl=document.createElement('table');tbl.className='orders';
   const thead=document.createElement('tr');
-  ['订单号','套餐','金额','支付方式','状态','平台卡','创建时间'].forEach(h=>{const th=document.createElement('th');th.textContent=h;thead.append(th);});tbl.append(thead);
+  ['套餐','金额','支付方式','状态','平台卡','创建时间'].forEach(h=>{const th=document.createElement('th');th.textContent=h;thead.append(th);});tbl.append(thead);
   for(const p of completed){
     const tr=document.createElement('tr');
     const stateText={UNPAID:'待付款',PAID_WAIT_CARD:'已付款待分卡',READY:'已完成'}[p.state]||p.state;
-    [p.order_no,p.usd_value,'¥'+((p.price_cents||0)/100).toFixed(2),p.pay_type==='wxpay'?'微信':'支付宝',stateText].forEach((val,index)=>{const td=document.createElement('td');if(index===1)td.append(planBadge(val));else td.textContent=val??'—';tr.append(td);});
+    [p.usd_value,'¥'+((p.price_cents||0)/100).toFixed(2),p.pay_type==='wxpay'?'微信':'支付宝',stateText].forEach((val,index)=>{const td=document.createElement('td');if(index===0)td.append(planBadge(val));else td.textContent=val??'—';tr.append(td);});
     const cardTd=document.createElement('td');
     if(p.card_masked)cardTd.textContent=p.card_masked;
     if(p.card_code){const wrap=document.createElement('span');wrap.className='card-copy-inline';const code=document.createElement('span');code.textContent=p.card_masked||'****';const btn=document.createElement('button');btn.type='button';btn.className='copy-card copy-card-icon';btn.title='复制平台卡';btn.setAttribute('aria-label','复制平台卡');btn.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';btn.addEventListener('click',async()=>{btn.disabled=true;try{await navigator.clipboard.writeText(p.card_code);btn.title='已复制';notify('平台卡已复制');setTimeout(()=>{btn.title='复制平台卡';},1800);}catch{prompt('请手动复制平台卡',p.card_code);}finally{btn.disabled=false;}});wrap.append(code,btn);cardTd.replaceChildren(wrap);}
