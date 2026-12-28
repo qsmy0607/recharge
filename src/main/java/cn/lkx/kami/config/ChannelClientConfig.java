@@ -35,7 +35,7 @@ public class ChannelClientConfig {
         String site=env.getProperty("channels.easysub.site-key","");
         if(!site.isBlank())builder.defaultHeader("X-Autosub-Site-Key",site);
         return new cn.lkx.kami.provider.EasySubClient(builder.requestFactory(factory).build(),
-                required(env,"channels.easysub.batch-key"),mapper);
+                env.getProperty("channels.easysub.batch-key",""),mapper,required(env,"kami.data-key"));
     }
 
     private static String required(org.springframework.core.env.Environment env, String key) {

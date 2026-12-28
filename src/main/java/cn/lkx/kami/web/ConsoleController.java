@@ -141,7 +141,7 @@ public class ConsoleController {
    try{if(platformCards.autoIssue(id,username))generated++;else skipped++;}
    catch(BizException e){
     String reason=switch(Objects.toString(e.getMessage(),"")){
-     case "上游套餐对应 100 美元，请核对库存面额","EasySub 渠道未启用","EasySub 未确认卡密可用，请核对批次密钥和卡密状态","上游卡已有订单","上游卡已使用","Charles 渠道未启用","该渠道暂不支持生成平台卡",
+     case "上游套餐对应 100 美元，请核对库存面额","EasySub 渠道未启用","EasySub 未确认卡密可用，请核对卡密状态","上游卡已有订单","上游卡已使用","Charles 渠道未启用","该渠道暂不支持生成平台卡",
           "Kami 卡密查询达到频率限制，请稍后重试","Kami 未确认卡密可用，请核对上游卡状态",
           "Charles 未确认卡密可用，请核对上游卡状态","有历史充值记录，需人工核验" -> e.getMessage();
      default -> "请核对上游卡状态后重试";

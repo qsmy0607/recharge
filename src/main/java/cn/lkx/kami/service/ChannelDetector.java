@@ -102,7 +102,7 @@ public class ChannelDetector {
             case "xiaoxin" -> validateXiaoxin(cardCode, source);
             case "easysub" -> {
                 if(easySub==null)throw new BizException(503,"EasySub 渠道未启用");
-                var card=easySub.stock(List.of(cardCode)).get(0);
+                var card=easySub.verifyCard(cardCode);
                 yield new Detection(channel,"EasySub",CardInventory.mask(cardCode),card.productName(),card.status(),source);
             }
             case "charles" -> validateCharles(cardCode, source);

@@ -12,10 +12,45 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.response.MockRestResponseCreators.*;
 
 class EasySubClientTest {
+    static final String SESSION="""
+        {"user":{"email":"a@example.com"},"account":{"id":"A"}}
+        """;
     final RestClient.Builder builder=RestClient.builder();
     final MockRestServiceServer server=MockRestServiceServer.bindTo(builder).build();
-    final EasySubClient client=new EasySubClient(builder.build(),"test-key",new ObjectMapper());
+    final EasySubClient client=new EasySubClient(builder.build(),"test-key",new ObjectMapper(),"nonce-secret");
     final String base="https://api.easysub.site/api/v1/sub/";
+
+    @Test void singleCardNeedsNoBatchKey(){
+        var single=new EasySubClient(builder.build(),"",new ObjectMapper(),"secret");
+        server.expect(requestTo(base+"verifyCdk")).andExpect(header("Accept","application/json"))
+            .andExpect(header("User-Agent","YourClient/1.0"))
+            .andExpect(content().json("""
+                {"cdk":"X","expected_provider":"openai"}
+                """,true)).andRespond(withSuccess("""
+                {"code":200,"product_name":"Plus","provider":"openai"}
+                """,MediaType.APPLICATION_JSON));
+        assertEquals("available",single.verifyCard("X").status());
+        assertThrows(BizException.class,()->single.stock(List.of("X")));
+        server.verify();
+    }
+
+    @Test void mismatchStopsBeforeRedeem(){
+        server.expect(requestTo(base+"verifyCdk")).andRespond(withSuccess("""
+            {"code":200,"activation_token":"lock"}
+            """,MediaType.APPLICATION_JSON));
+        server.expect(requestTo(base+"precheckAccount")).andRespond(withSuccess("""
+            {"code":200,"eligible":true,"email":"a@example.com","account_id":"B"}
+            """,MediaType.APPLICATION_JSON));
+        assertEquals(409,assertThrows(BizException.class,()->client.submit("X",SESSION)).getStatus());
+        server.verify();
+    }
+
+    @Test void throttledRequestsWait(){
+        server.expect(requestTo(base+"verifyCdk")).andRespond(withStatus(org.springframework.http.HttpStatus.TOO_MANY_REQUESTS)
+            .header("Retry-After","60"));
+        for(int i=0;i<2;i++)assertEquals(429,assertThrows(BizException.class,()->client.verifyCard("X")).getStatus());
+        server.verify();
+    }
 
     @Test void stockIsReadOnly(){
         server.expect(requestTo(base+"queryCdks")).andExpect(jsonPath("$.key").value("test-key"))
@@ -36,7 +71,7 @@ class EasySubClientTest {
         server.expect(requestTo(base+"precheckAccount")).andExpect(jsonPath("$.activation_token").value("lock"))
             .andExpect(jsonPath("$.token").value(org.hamcrest.Matchers.startsWith("zstd64:")))
             .andRespond(withSuccess("""
-                {"code":200,"provider":"openai","eligible":true,"email":"a@example.com","refreshed_token":"zstd64:new"}
+                {"code":200,"provider":"openai","eligible":true,"account_id":"A","email":"a@example.com","refreshed_token":"zstd64:new"}
                 """,MediaType.APPLICATION_JSON));
         server.expect(requestTo(base+"redeem")).andExpect(jsonPath("$.token").value("zstd64:new"))
             .andRespond(withSuccess("""
@@ -45,7 +80,7 @@ class EasySubClientTest {
         server.expect(requestTo(base+"redeemResult")).andExpect(jsonPath("$.order_query_token").value("ticket")).andRespond(withSuccess("""
                 {"code":200,"order":{"order_no":"N","status":"success","account":"a@example.com"}}
                 """,MediaType.APPLICATION_JSON));
-        assertEquals(ChannelOrderStatus.PROCESSING,client.submit("X","{}").status());
+        assertEquals(ChannelOrderStatus.PROCESSING,client.submit("X",SESSION).status());
         assertEquals(ChannelOrderStatus.SUCCESS,client.poll("X","N","ticket").status());
         server.verify();
     }
@@ -54,7 +89,7 @@ class EasySubClientTest {
         server.expect(requestTo(base+"verifyCdk")).andRespond(withSuccess("""
             {"code":0,"error":"private detail"}
             """,MediaType.APPLICATION_JSON));
-        assertFalse(assertThrows(BizException.class,()->client.submit("X","{}")).getMessage().contains("private detail"));
+        assertFalse(assertThrows(BizException.class,()->client.submit("X",SESSION)).getMessage().contains("private detail"));
         server.verify();
     }
 

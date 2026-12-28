@@ -146,8 +146,7 @@ public class UpstreamInventory {
                 if(response.order()!=null && "available".equals(state))state="unknown";
             }else{
                 var client=channels.get(ChannelSelection.parse(provider));
-                if(client instanceof EasySubClient easy)state=easy.stock(List.of(code)).get(0).status();
-                else if(client instanceof CharlesClient charles){
+                if(client instanceof CharlesClient charles){
                     var items=charles.lookupCards(List.of(code));
                     var item=items.path(0);
                     if(!items.isArray()||items.size()!=1||!code.equals(item.path("card_key").asText()))

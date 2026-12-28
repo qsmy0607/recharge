@@ -207,6 +207,7 @@ public class PlatformRedemptionSync {
     private volatile long nextEasyScan;
 
     void scanEasySub(){
+        if(easySub==null || !easySub.hasBatchKey())return;
         var cards=db.query("""
             SELECT p.id,i.id,i.card_hash,i.card_enc FROM platform_cards p
             JOIN card_inventory i ON i.id=p.active_inventory_id
