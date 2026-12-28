@@ -154,7 +154,7 @@ public class PlatformCards {
    if(easySub==null)throw new BizException(503,"EasySub 渠道未启用");
    if(!"available".equals(easySub.verifyCard(code).status()))
     throw new BizException(409,"EasySub 未确认卡密可用，请核对卡密状态");
-   if(easySub.query(code,null).upstreamId()!=null)throw new BizException(409,"上游卡已有订单");
+   if(easySub.hasOrderAfterVerification(code))throw new BizException(409,"上游卡已有订单");
    return;
   }
   if(!"charles".equals(stock.get("provider")))throw new BizException(422,"该渠道暂不支持生成平台卡");

@@ -147,7 +147,7 @@ public class OrderService {
         cn.lkx.kami.provider.ChannelSession preview;
         if("easysub".equals(provider)){
             if(easySub==null)throw new BizException(503,"EasySub 渠道未启用");
-            if(easySub.query(cardCode,null).upstreamId()!=null)throw new BizException(409,"上游卡已有订单");
+            if(easySub.hasOrderAfterVerification(cardCode))throw new BizException(409,"上游卡已有订单");
             var prepared=easySub.prepare(cardCode,session);
             preview=prepared.preview();
             session=prepared.payload();

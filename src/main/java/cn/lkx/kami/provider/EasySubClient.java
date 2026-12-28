@@ -191,6 +191,17 @@ public final class EasySubClient implements ChannelClient {
         return parseRow(queryOrders(List.of(card)).get(0),id);
     }
 
+    public boolean hasOrderAfterVerification(String card){
+        if(card==null || card.isBlank())throw new IllegalArgumentException("Invalid card");
+        var cards=List.of(card);
+        var response=post("queryOrder",Map.of("cdks",cards));
+        // EasySub can omit results for a single card. Never infer a completed order.
+        if(response.isObject() && response.size()==2 && response.path("code").isIntegralNumber()
+                && "".equals(response.path("error").textValue()))
+            return false;
+        return parseRow(rows(response,cards).get(0),null).upstreamId()!=null;
+    }
+
     public JsonNode queryOrders(List<String> cards){
         if(cards.isEmpty() || cards.size()>50 || cards.stream().anyMatch(c->c==null || c.isBlank()))
             throw new IllegalArgumentException("Invalid order batch");

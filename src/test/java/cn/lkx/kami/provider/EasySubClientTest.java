@@ -101,6 +101,39 @@ class EasySubClientTest {
         server.verify();
     }
 
+    @Test void verifiedCardWithEmptyOrderEnvelope(){
+        server.expect(requestTo(base+"verifyCdk")).andRespond(withSuccess("""
+            {"code":200,"error":"","provider":"openai","product_name":"ChatGPT Plus","plan":"chatgptplusplan","activation_token":"dummy"}
+            """,MediaType.APPLICATION_JSON));
+        server.expect(requestTo(base+"queryOrder")).andRespond(withSuccess("""
+            {"code":200,"error":""}
+            """,MediaType.APPLICATION_JSON));
+        assertEquals("available",client.verifyCard("X").status());
+        assertFalse(client.hasOrderAfterVerification("X"));
+        server.verify();
+        server.reset();
+        server.expect(requestTo(base+"queryOrder")).andRespond(withSuccess("""
+            {"code":200,"error":""}
+            """,MediaType.APPLICATION_JSON));
+        assertThrows(BizException.class,()->client.query("X","N"));
+        server.verify();
+    }
+
+    @Test void incompleteOrUnexpectedOrderDataStillBlocks(){
+        for(String body:List.of("""
+            {"code":200}
+            ""","""
+            {"code":200,"error":"unavailable"}
+            ""","""
+            {"code":200,"error":"","order":{"order_no":"N"}}
+            """)){
+            server.expect(requestTo(base+"queryOrder")).andRespond(withSuccess(body,MediaType.APPLICATION_JSON));
+            assertEquals(502,assertThrows(BizException.class,()->client.hasOrderAfterVerification("X")).getStatus());
+            server.verify();
+            server.reset();
+        }
+    }
+
     @Test void expiredTicketFallsBackToCard(){
         server.expect(requestTo(base+"redeemResult")).andRespond(withSuccess("{\"code\":0}",MediaType.APPLICATION_JSON));
         server.expect(requestTo(base+"queryOrder")).andRespond(withSuccess("""
