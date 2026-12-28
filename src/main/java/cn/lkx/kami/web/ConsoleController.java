@@ -32,6 +32,16 @@ public class ConsoleController {
  public ConsoleController(@org.springframework.beans.factory.annotation.Value("${ADMIN_USERNAME:}") String username,@org.springframework.beans.factory.annotation.Value("${ADMIN_PASSWORD_HASH:}") String passwordHash,CardInventory inventory,OrderRepository orders,OrderService views,JdbcTemplate jdbc){this.username=username;this.passwordHash=passwordHash;this.inventory=inventory;this.orders=orders;this.views=views;this.jdbc=jdbc;}
  public record Login(String username,String password,boolean remember){public Login(String username,String password){this(username,password,false);}}
  public record Import(String cards,String provider,Integer usdValue){public Import(String cards){this(cards,"charles",20);}}
+ @org.springframework.beans.factory.annotation.Autowired(required=false)
+ private cn.lkx.kami.provider.LiuliClient liuli;
+
+ @PostMapping("/liuli/verify")
+ public ApiResp<?> verifyLiuli(HttpServletRequest req,@RequestBody Map<String,String> input){
+  authorized(req,true);
+  if(liuli==null)throw new BizException(503,"liuli 渠道未启用");
+  return ApiResp.ok(liuli.verify(input.get("cardKey")));
+ }
+
  @PostMapping("/login")
  public synchronized ApiResp<Map<String,String>> login(@RequestBody Login body,HttpServletRequest req,HttpServletResponse response){
   long now=System.currentTimeMillis();if(now-window>60000){window=now;attempts=0;}
@@ -141,7 +151,7 @@ public class ConsoleController {
    try{if(platformCards.autoIssue(id,username))generated++;else skipped++;}
    catch(BizException e){
     String reason=switch(Objects.toString(e.getMessage(),"")){
-     case "上游套餐对应 100 美元，请核对库存面额","EasySub 渠道未启用","EasySub 未确认卡密可用，请核对卡密状态","上游卡已有订单","上游卡已使用","Charles 渠道未启用","该渠道暂不支持生成平台卡",
+     case "上游套餐对应 100 美元，请核对库存面额","EasySub 渠道未启用","EasySub 未确认卡密可用，请核对卡密状态","liuli 渠道未启用","liuli 未确认卡密可用，请核对卡密状态","上游卡已有订单","上游卡已使用","Charles 渠道未启用","该渠道暂不支持生成平台卡",
           "Kami 卡密查询达到频率限制，请稍后重试","Kami 未确认卡密可用，请核对上游卡状态",
           "Charles 未确认卡密可用，请核对上游卡状态","有历史充值记录，需人工核验" -> e.getMessage();
      default -> "请核对上游卡状态后重试";

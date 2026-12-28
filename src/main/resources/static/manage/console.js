@@ -169,7 +169,7 @@ async function loadOrders(){
 }
 let cardView='platform';
 const upstreamLabels={FREE:'未兑换',BOUND:'已绑定 · 未兑换',PROCESSING:'充值中',SITE:'本站 · 已兑换',UPSTREAM:'上游 · 已兑换',REDEEMED:'已兑换',EXPIRED:'已过期',INVALID:'已失效',UNVERIFIED_USE:'上游已使用 · 待核验',FAILED:'充值失败',REVIEW:'待核验'};
-const upstreamProviders={kami:'Kami',charles:'Charles',easysub:'EasySub',xiaoxin:'Xiaoxin'};
+const upstreamProviders={kami:'Kami',charles:'Charles',easysub:'EasySub',liuli:'liuli',xiaoxin:'Xiaoxin'};
 const providerTitle=key=>channelNotesByProvider.get(key)||upstreamProviders[key]||key;
 function stockNode(tag,text,cls){
  const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;
@@ -255,7 +255,7 @@ async function loadInventory(){
   tr.insertCell().append(planBadge(row.usd_value));tr.insertCell().append(stockNode('code',row.masked));
   tr.insertCell().textContent=providerTitle(row.provider);
   tr.insertCell().textContent=formatAdminTime(row.created_at);
-  const auto=free&&!row.platform_id&&['charles','kami','easysub'].includes(row.provider);
+  const auto=free&&!row.platform_id&&['charles','kami','easysub','liuli'].includes(row.provider);
   const state=tr.insertCell(),badge=stockNode('span',auto?'未兑换 · 待自动发卡':upstreamLabels[row.detail]||'待核验','up-badge');
   badge.dataset.kind=row.detail==='UPSTREAM'?'REDEEMED':row.detail;state.append(badge);
   if(row.archived_at)state.append(stockNode('span','已归档','up-archived'));
@@ -271,7 +271,7 @@ async function loadInventory(){
  $('inventory').replaceChildren(table);
  if(!data.items.length)$('inventory').append(stockNode('p','没有符合条件的上游卡','empty-state'));
  updatePager('inventory',data);
- if(data.items.some(row=>row.detail==='FREE'&&!row.archived_at&&!row.platform_id&&['kami','charles','easysub'].includes(row.provider))){
+ if(data.items.some(row=>row.detail==='FREE'&&!row.archived_at&&!row.platform_id&&['kami','charles','easysub','liuli'].includes(row.provider))){
   const submitted=JSON.stringify(Array.from(new FormData(form)));
   const refresh=()=>{
    if($('dashboard').hidden||$('stockSection').hidden||request!==listRequests.inventory)return;
@@ -471,6 +471,19 @@ async function load(){try{await loadPlatformStock();await loadShopOrders();await
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginButton').disabled=true;try{const data=await api('login',{username:$('username').value.trim(),password:$('password').value,remember:$('remember').checked});$('password').value='';csrf=data.csrf;show(true);$('message').textContent='';await load();}catch(e){$('message').textContent=e.message;}finally{$('loginButton').disabled=false;}});
 $('logout').addEventListener('click',async()=>{try{await api('logout',{});csrf='';show(false);$('cards').value='';$('orders').replaceChildren();$('inventory').replaceChildren();}catch(e){$('message').textContent=e.message;}});
 $('refresh').addEventListener('click',async()=>{$('refresh').disabled=true;await load();$('refresh').disabled=false;});
+$('liuliCheck').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const button=e.currentTarget.querySelector('button'),out=$('liuliResult'),input=$('liuliKey');
+ button.disabled=true;
+ out.textContent='正在查询 liuli…';
+ const cardKey=input.value.trim();
+ input.value='';
+ try{
+  const d=await api('liuli/verify',{cardKey});
+  out.textContent=[d.valid?'验卡通过':'验卡未通过',d.status,d.plan,d.live?'上游充值已开放':'上游充值未开放'].filter(Boolean).join(' · ');
+ }catch(error){out.textContent=error.message;}
+ finally{button.disabled=false;}
+});
 $('importForm').addEventListener('submit',async e=>{e.preventDefault();$('add').disabled=true;$('importResult').textContent='正在导入并自动生成平台卡，请稍候…';try{const d=await api('inventory',{cards:$('cards').value,provider:$('importProvider').value,usdValue:Number($('usdValue').value)});$('cards').value='';$('importResult').textContent='新增 '+d.added+' 张，重复 '+d.duplicates+' 张；自动生成平台卡 '+d.generated+' 张，已有映射跳过 '+d.skipped+' 张，未生成 '+d.failed+' 张。'+(d.failed?'系统会自动复核从未发卡的正常库存，核验通过后自动生成，无需重复导入。':'');for(const item of d.failures||[]){const line=document.createElement('span');line.style.display='block';line.textContent='上游库存 #'+item.inventoryId+'：'+item.message;$('importResult').append(line);}await load();}catch(e){$('message').textContent=e.message;}finally{$('add').disabled=false;}});
 if($('importProvider')&&$('usdValue')){
  $('importProvider').addEventListener('change',()=>{
@@ -693,7 +706,7 @@ function showUpstreamCard(row, trigger){
   finally{copy.disabled=false;}
  });
  card.append(label,code,copy);
- const providerLabels={easysub:'EasySub',charles:'Charles',kami:'Kami',xiaoxin:'小新'};
+ const providerLabels={easysub:'EasySub',liuli:'liuli',charles:'Charles',kami:'Kami',xiaoxin:'小新'};
  const provider=document.createElement('p');
  provider.className='upstream-drawer-provider';
  const providerKey=String(row.upstream_provider||'').trim().toLowerCase();
@@ -816,7 +829,7 @@ copyTemplateReset.addEventListener('click',()=>savePlatformCopyTemplate(true));
 async function loadChannelNotes(){
  const rows=await api('channels');const container=$('channelNotes');container.replaceChildren();
  channelNotesByProvider.clear();
- const labels={easysub:'EasySub',charles:'Charles',kami:'Kami',xiaoxin:'Xiaoxin'};
+ const labels={easysub:'EasySub',liuli:'liuli',charles:'Charles',kami:'Kami',xiaoxin:'Xiaoxin'};
  for(const row of rows){
   channelNotesByProvider.set(String(row.provider).trim().toLowerCase(),String(row.note??'').trim());
   const wrap=document.createElement('div');wrap.className='channel-note-row';

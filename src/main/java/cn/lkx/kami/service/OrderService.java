@@ -270,6 +270,7 @@ public class OrderService {
         String provider = order.getProvider() == null ? "kami" : order.getProvider();
         String providerName = switch (provider) {
             case "easysub" -> "EasySub";
+            case "liuli" -> "liuli";
             case "charles" -> "Charles";
             case "xiaoxin" -> "北辰(十二点醒)";
             default -> "plus-88";

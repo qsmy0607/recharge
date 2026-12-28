@@ -12,7 +12,7 @@ public final class PublicMessages {
             return "充值服务暂不可用，请稍后重试或联系管理员。";
         }
         return value
-                .replaceAll("(?i)Charles|Kami|plus-88", "充值服务")
+                .replaceAll("(?i)Charles|Kami|plus-88|EasySub|liuli", "充值服务")
                 .replace("北辰(十二点醒)", "充值服务")
                 .replace("小新", "充值服务");
     }

@@ -13,6 +13,8 @@ import cn.lkx.kami.client.KamiClient;
 public class PlatformCards {
     @org.springframework.beans.factory.annotation.Autowired(required=false)
     private cn.lkx.kami.provider.EasySubClient easySub;
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    private cn.lkx.kami.provider.LiuliClient liuli;
  private static final java.security.SecureRandom CARD_RANDOM=new java.security.SecureRandom();
  private static final String CARD_ALPHABET="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
  private final JdbcTemplate db;private final CryptoService crypto;private final TransactionTemplate tx;
@@ -157,6 +159,12 @@ public class PlatformCards {
    if(easySub.hasOrderAfterVerification(code))throw new BizException(409,"上游卡已有订单");
    return;
   }
+  if("liuli".equals(stock.get("provider"))){
+   if(liuli==null)throw new BizException(503,"liuli 渠道未启用");
+   if(!"available".equals(liuli.verifyCard(code).status()))
+    throw new BizException(409,"liuli 未确认卡密可用，请核对卡密状态");
+   return;
+  }
   if(!"charles".equals(stock.get("provider")))throw new BizException(422,"该渠道暂不支持生成平台卡");
   if(charles==null)throw new BizException(503,"Charles 渠道未启用");
   var found=charles.query(code,null);
@@ -228,6 +236,10 @@ public class PlatformCards {
    String kind=archiveKind(easySub.stock(List.of(code)).get(0).status(),"available");
    if(easySub.query(code,null).upstreamId()!=null)throw new BizException(409,"上游已有订单，暂不能注销");
    return kind;
+  }
+  if("liuli".equals(stock.get("provider"))){
+   if(liuli==null)throw new BizException(503,"liuli 渠道未启用");
+   return archiveKind(liuli.verifyCard(code).status(),"available");
   }
   if(!"charles".equals(stock.get("provider")))throw new BizException(422,"该渠道暂不支持注销");
   if(charles==null)throw new BizException(503,"Charles 渠道未启用");

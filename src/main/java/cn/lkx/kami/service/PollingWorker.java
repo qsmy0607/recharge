@@ -22,6 +22,8 @@ import java.util.List;
 public class PollingWorker {
     @org.springframework.beans.factory.annotation.Autowired(required=false)
     private cn.lkx.kami.provider.EasySubClient easySub;
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    private cn.lkx.kami.provider.LiuliClient liuli;
     private static final Logger log = LoggerFactory.getLogger(PollingWorker.class);
     private final OrderRepository repo;
     private final KamiClient client;
@@ -96,6 +98,24 @@ public class PollingWorker {
                 var accepted=easySub.submitPrepared(crypto.decrypt(order.getCardEnc()),crypto.decrypt(order.getSessionEnc()));
                 repo.acceptEasySub(order.getId(),accepted.order().upstreamId(),crypto.encrypt("query:"+accepted.queryToken()));
             } catch(Exception e){backoff(order,30,"提交结果未知，仅回查原单");}
+            return;
+        }
+        if("liuli".equalsIgnoreCase(order.getProvider())) {
+            if(liuli==null){markManual(order,"liuli 渠道不可用，请人工核验");return;}
+            String card=crypto.decrypt(order.getCardEnc());
+            String session=crypto.decrypt(order.getSessionEnc());
+            if(session==null){markManual(order,"Session 已丢失，请人工核验");return;}
+            if(!repo.claimSubmission(order.getId(),Instant.now().plusSeconds(60)))return;
+            try {
+                var prepared=liuli.prepare(card,session,order.getOrderNo());
+                repo.recordLiuliTask(order.getId(),prepared.upstreamId());
+                order.setUpstreamOrderId(prepared.upstreamId());
+                if(prepared.status()==cn.lkx.kami.provider.ChannelOrderStatus.RESERVED){
+                    applyUpstream(order,liuli.confirm(prepared.upstreamId()));
+                }else{
+                    applyUpstream(order,prepared);
+                }
+            } catch(Exception e){backoff(order,30,"liuli 提交结果未知，等待回查");}
             return;
         }
         if(!"kami".equalsIgnoreCase(order.getProvider())) return;
@@ -200,6 +220,35 @@ public class PollingWorker {
                     }
                     continue;
                 }
+                if("liuli".equalsIgnoreCase(order.getProvider())){
+                    if(liuli==null)backoff(order,60,"渠道不可用，等待回查");
+                    else {
+                        String card=crypto.decrypt(order.getCardEnc());
+                        String taskId=order.getUpstreamOrderId();
+                        if(taskId==null || taskId.isBlank()){
+                            String session=order.getSessionEnc()==null?null:crypto.decrypt(order.getSessionEnc());
+                            if(session==null){
+                                markManual(order,"liuli 缺少任务编号且 Session 已丢失，请人工核验");
+                                continue;
+                            }
+                            var prepared=liuli.prepare(card,session,order.getOrderNo());
+                            repo.recordLiuliTask(order.getId(),prepared.upstreamId());
+                            order.setUpstreamOrderId(prepared.upstreamId());
+                            if(prepared.status()==cn.lkx.kami.provider.ChannelOrderStatus.RESERVED){
+                                applyUpstream(order,liuli.confirm(prepared.upstreamId()));
+                            }else{
+                                applyUpstream(order,prepared);
+                            }
+                        }else{
+                            var queried=liuli.query(card,taskId);
+                            if(queried.status()==cn.lkx.kami.provider.ChannelOrderStatus.RESERVED){
+                                queried=liuli.confirm(taskId);
+                            }
+                            applyUpstream(order,queried);
+                        }
+                    }
+                    continue;
+                }
                 if("charles".equalsIgnoreCase(order.getProvider())) {
                     if(charles!=null) applyUpstream(order,charles.query(crypto.decrypt(order.getCardEnc()),order.getUpstreamOrderId()));
                     continue;
@@ -240,8 +289,8 @@ public class PollingWorker {
         if(upstream.emailMasked()!=null && order.getEmailMasked()!=null && !upstream.emailMasked().equalsIgnoreCase(order.getEmailMasked())){markManual(order,"充值账号不匹配，请人工核验");return;}
         var status=OrderStatus.valueOf(upstream.status().name());
         if(status==OrderStatus.FAILED || status==OrderStatus.UPDATE_REQUIRED) status=OrderStatus.MANUAL_REVIEW;
-        if("easysub".equals(order.getProvider()))
-            repo.updateChannel(order.getId(),status,upstream.upstreamId(),null,"easysub");
+        if("easysub".equalsIgnoreCase(order.getProvider()) || "liuli".equalsIgnoreCase(order.getProvider()))
+            repo.updateChannel(order.getId(),status,upstream.upstreamId(),null,order.getProvider().toLowerCase(java.util.Locale.ROOT));
         else repo.updateCharles(order.getId(),status,upstream.upstreamId(),null);
     }
 

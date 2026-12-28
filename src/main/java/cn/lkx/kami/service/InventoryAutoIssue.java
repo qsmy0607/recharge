@@ -46,7 +46,7 @@ public class InventoryAutoIssue {
         var ids=db.queryForList("""
             SELECT i.id FROM card_inventory i
             JOIN inventory_denominations d ON d.inventory_id=i.id
-            WHERE i.id>? AND i.provider IN ('kami','charles','easysub')
+            WHERE i.id>? AND i.provider IN ('kami','charles','easysub','liuli')
               AND d.usd_value IN (20,100,200,500)
               AND NOT EXISTS(SELECT 1 FROM platform_cards p WHERE p.inventory_id=i.id)
               AND NOT EXISTS(SELECT 1 FROM orders o WHERE o.card_hash=i.card_hash)

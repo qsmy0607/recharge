@@ -55,6 +55,11 @@ kami:
   reconcile:
     fixed-delay: ${KAMI_RECONCILE_FIXED_DELAY:300000}
 channels:
+  liuli:
+    enabled: ${CHANNELS_LIULI_ENABLED:false}
+    base-url: ${CHANNELS_LIULI_BASE_URL:https://aipay.585dg.com/api}
+    key-id: ${CHANNELS_LIULI_KEY_ID:}
+    secret: ${CHANNELS_LIULI_SECRET:}
   easysub:
     enabled: ${CHANNELS_EASYSUB_ENABLED:false}
     batch-key: ${CHANNELS_EASYSUB_BATCH_KEY:}

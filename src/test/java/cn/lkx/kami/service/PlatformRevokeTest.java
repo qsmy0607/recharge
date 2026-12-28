@@ -115,6 +115,20 @@ class PlatformRevokeTest {
    assertEquals(0,f.db.queryForObject("SELECT COUNT(*) FROM inventory_archives",Integer.class));
   }
  }
+ @ParameterizedTest @ValueSource(strings={"expired","invalid","unknown","reserved","used"})
+ void liuliArchivesOnlyConfirmedInactive(String state){
+  var f=fixture();
+  f.db.update("UPDATE card_inventory SET provider='liuli'");
+  var client=mock(LiuliClient.class);
+  ReflectionTestUtils.setField(f.service,"liuli",client);
+  when(client.verifyCard("UPSTREAM")).thenReturn(new ChannelCard("plus",state,"masked"));
+  if(state.equals("expired")||state.equals("invalid")){
+   assertEquals("ARCHIVED",f.service.revoke(1,"admin","inactive","OTHER"));
+  }else{
+   assertThrows(BizException.class,()->f.service.revoke(1,"admin","inactive","OTHER"));
+   assertEquals(0,f.db.queryForObject("SELECT COUNT(*) FROM inventory_archives",Integer.class));
+  }
+ }
  @Test void kamiExpiredWithNoOrderArchives(){
   var f=fixture();
   f.db.update("UPDATE card_inventory SET provider='kami'");

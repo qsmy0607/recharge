@@ -25,6 +25,8 @@ import java.util.Objects;
 public class ChannelDetector {
     @org.springframework.beans.factory.annotation.Autowired(required=false)
     private cn.lkx.kami.provider.EasySubClient easySub;
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    private cn.lkx.kami.provider.LiuliClient liuli;
     private static final Logger log = LoggerFactory.getLogger(ChannelDetector.class);
 
     private final KamiClient kami;
@@ -104,6 +106,11 @@ public class ChannelDetector {
                 if(easySub==null)throw new BizException(503,"EasySub 渠道未启用");
                 var card=easySub.verifyCard(cardCode);
                 yield new Detection(channel,"EasySub",CardInventory.mask(cardCode),card.productName(),card.status(),source);
+            }
+            case "liuli" -> {
+                if(liuli==null)throw new BizException(503,"liuli 渠道未启用");
+                var card=liuli.verifyCard(cardCode);
+                yield new Detection(channel,"liuli",CardInventory.mask(cardCode),card.productName(),card.status(),source);
             }
             case "charles" -> validateCharles(cardCode, source);
             default -> throw new BizException(422, "未知渠道: " + channel);

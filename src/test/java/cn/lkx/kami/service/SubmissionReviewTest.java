@@ -51,6 +51,42 @@ class SubmissionReviewTest {
         verifyNoMoreInteractions(easy);
     }
 
+    @Test void liuliPrepareTimeoutRetriesSameIdempotencyKeyAndConfirms(){
+        var liuli=mock(LiuliClient.class);
+        ReflectionTestUtils.setField(worker,"liuli",liuli);
+        order.setProvider("liuli");
+        order.setOrderNo("0123456789abcdef0123456789abcdef");
+        order.setEmailMasked("user@example.com");
+        when(repo.findDue(anyList(),any(),anyInt())).thenReturn(List.of(order),List.of(order));
+        when(repo.claimSubmission(eq(9L),any())).thenReturn(true);
+        when(liuli.prepare("ORIGINAL","{}","0123456789abcdef0123456789abcdef"))
+                .thenThrow(new IllegalStateException("timeout"))
+                .thenReturn(new ChannelOrder("rt_1","rt_1",ChannelOrderStatus.RESERVED,"user@example.com"));
+        when(liuli.confirm("rt_1")).thenReturn(new ChannelOrder("rt_1","rt_1",ChannelOrderStatus.PROCESSING,"user@example.com"));
+        worker.tick();
+        verify(liuli,times(2)).prepare("ORIGINAL","{}","0123456789abcdef0123456789abcdef");
+        verify(repo).recordLiuliTask(9L,"rt_1");
+        verify(liuli).confirm("rt_1");
+        verify(repo).updateChannel(9L,OrderStatus.PROCESSING,"rt_1",null,"liuli");
+        verifyNoMoreInteractions(liuli);
+    }
+
+    @Test void liuliPreparedTaskResumesWithConfirmThenQueriesSuccess(){
+        var liuli=mock(LiuliClient.class);
+        ReflectionTestUtils.setField(worker,"liuli",liuli);
+        order.setProvider("liuli");
+        order.setUpstreamOrderId("rt_9");
+        order.setEmailMasked("user@example.com");
+        when(repo.findDue(anyList(),any(),anyInt())).thenReturn(List.of(),List.of(order));
+        when(liuli.query("ORIGINAL","rt_9")).thenReturn(new ChannelOrder("rt_9","rt_9",ChannelOrderStatus.RESERVED,"user@example.com"));
+        when(liuli.confirm("rt_9")).thenReturn(new ChannelOrder("rt_9","rt_9",ChannelOrderStatus.SUCCESS,"user@example.com"));
+        worker.tick();
+        verify(liuli).query("ORIGINAL","rt_9");
+        verify(liuli).confirm("rt_9");
+        verify(repo).updateChannel(9L,OrderStatus.SUCCESS,"rt_9",null,"liuli");
+        verifyNoMoreInteractions(liuli);
+    }
+
     @Test void charlesTimeoutQueriesOnlyOriginalAndEscalatesFailure(){
         when(repo.findDue(anyList(),any(),anyInt())).thenReturn(List.of(order),List.of(order));
         when(repo.claimSubmission(eq(9L),any())).thenReturn(true);

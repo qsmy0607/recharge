@@ -101,6 +101,15 @@ public class OrderRepository {
             """,no,no,encryptedToken,toUtc(Instant.now().plusSeconds(10)),toUtc(Instant.now()),id);
     }
 
+    // Persist the prepared liuli taskId immediately so confirm/query can resume without re-sending session.
+    public void recordLiuliTask(long id, String taskId) {
+        jdbc.update("""
+            UPDATE orders SET status='RESERVED',upstream_order_id=?,upstream_order_no=?,session_enc=NULL,
+                next_poll_at=?,updated_at=?,last_error=NULL
+            WHERE id=? AND channel='liuli' AND status='SUBMIT_UNKNOWN' AND upstream_order_id IS NULL
+            """, taskId, taskId, toUtc(Instant.now().plusSeconds(10)), toUtc(Instant.now()), id);
+    }
+
     @org.springframework.transaction.annotation.Transactional
     public void updateChannel(long id, OrderStatus status, String no, String email,String channel) {
         int changed=jdbc.update("UPDATE orders SET status=?,upstream_order_id=COALESCE(?,upstream_order_id),upstream_order_no=COALESCE(?,upstream_order_no),email_masked=COALESCE(?,email_masked),last_error=NULL,next_poll_at=?,updated_at=? WHERE id=? AND channel=? AND status NOT IN ('SUCCESS','FAILED','MANUAL_REVIEW','UPDATE_REQUIRED')",

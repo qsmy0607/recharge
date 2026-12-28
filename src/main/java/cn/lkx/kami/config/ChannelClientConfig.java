@@ -38,6 +38,18 @@ public class ChannelClientConfig {
                 env.getProperty("channels.easysub.batch-key",""),mapper,required(env,"kami.data-key"));
     }
 
+    @Bean
+    @ConditionalOnProperty(prefix="channels.liuli",name="enabled",havingValue="true")
+    cn.lkx.kami.provider.LiuliClient liuliClient(RestClient.Builder builder,ObjectMapper mapper,
+            org.springframework.core.env.Environment env){
+        var factory=new org.springframework.http.client.SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(5000);
+        factory.setReadTimeout(45000);
+        String baseUrl=env.getProperty("channels.liuli.base-url",cn.lkx.kami.provider.LiuliClient.DEFAULT_BASE_URL);
+        return new cn.lkx.kami.provider.LiuliClient(builder.requestFactory(factory).build(),mapper,
+            baseUrl,required(env,"channels.liuli.key-id"),required(env,"channels.liuli.secret"));
+    }
+
     private static String required(org.springframework.core.env.Environment env, String key) {
         String value = env.getProperty(key);
         if (value == null || value.isBlank() || value.contains("example.invalid")) {

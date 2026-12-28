@@ -138,8 +138,8 @@ public final class ChannelOrderService {
 
     public ChannelOrder query(String channel, String cardCode, String upstreamOrderId) {
         return platformCards.useMapped(cardCode,(provider,raw)->{
-            var result=client(provider).query(raw,null);
-            if("easysub".equals(provider))
+            var result=client(provider).query(raw,"liuli".equals(provider)?upstreamOrderId:null);
+            if("easysub".equals(provider) || "liuli".equals(provider))
                 return new ChannelOrder(result.upstreamId(),result.upstreamOrderNo(),result.status(),null);
             return result;
         });
