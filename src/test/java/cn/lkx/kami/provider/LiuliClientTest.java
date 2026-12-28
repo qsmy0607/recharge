@@ -66,8 +66,13 @@ class LiuliClientTest {
     @Test
     void deniedBeforeSendingCard() {
         assertThrows(BizException.class, () -> client.verify("x".repeat(129)));
-        server.expect(requestTo(base + "capabilities")).andRespond(withStatus(HttpStatus.FORBIDDEN));
-        assertEquals(403, assertThrows(BizException.class, () -> client.verify("X")).getStatus());
+        server.expect(requestTo(base + "capabilities"))
+                .andRespond(withStatus(HttpStatus.FORBIDDEN)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .body("{\"code\":\"IP_DENIED\",\"message\":\"来源 IP 不在白名单\",\"data\":{\"sourceIp\":\"198.51.100.8\"}}"));
+        BizException ex = assertThrows(BizException.class, () -> client.verify("X"));
+        assertEquals(403, ex.getStatus());
+        assertTrue(ex.getMessage().contains("198.51.100.8"));
         server.verify();
     }
 
@@ -209,14 +214,48 @@ class LiuliClientTest {
     @Test
     void taskStatusMappingMatchesSpec() {
         assertEquals(ChannelOrderStatus.SUCCESS, LiuliClient.mapTaskStatus("success", "success"));
+        assertEquals(ChannelOrderStatus.SUCCESS, LiuliClient.mapTaskStatus("processing", "success"));
         assertEquals(ChannelOrderStatus.SUCCESS, LiuliClient.mapTaskStatus("manual_pending", "success"));
         assertEquals(ChannelOrderStatus.MANUAL_REVIEW, LiuliClient.mapTaskStatus("manual_pending", "failed"));
         assertEquals(ChannelOrderStatus.RESERVED, LiuliClient.mapTaskStatus("prepared", "prepared"));
         assertEquals(ChannelOrderStatus.PROCESSING, LiuliClient.mapTaskStatus("queued", "pending"));
         assertEquals(ChannelOrderStatus.PROCESSING, LiuliClient.mapTaskStatus("processing", "submitting"));
         assertEquals(ChannelOrderStatus.SUBMIT_UNKNOWN, LiuliClient.mapTaskStatus("unknown", "unconfirmed"));
+        assertEquals(ChannelOrderStatus.SUBMIT_UNKNOWN, LiuliClient.mapTaskStatus("failed", "unrecognized"));
+        assertEquals(ChannelOrderStatus.FAILED, LiuliClient.mapTaskStatus("failed", "failed"));
         assertEquals(ChannelOrderStatus.FAILED, LiuliClient.mapTaskStatus("failed", "ineligible"));
         assertEquals(ChannelOrderStatus.FAILED, LiuliClient.mapTaskStatus("cancelled", "cancelled"));
+    }
+
+    @Test
+    void prepareCancelsTaskWhenAccountEmailMismatchesSession() {
+        server.expect(requestTo(base + "capabilities")).andExpect(method(HttpMethod.GET))
+                .andRespond(withSuccess("""
+                    {"code":"OK","data":{"cardKeyVerification":true,"liveExecutionEnabled":true}}
+                    """, MediaType.APPLICATION_JSON));
+        server.expect(requestTo(base + "prepare")).andExpect(method(HttpMethod.POST))
+                .andRespond(withSuccess("""
+                    {"code":"OK","data":{
+                      "taskId":"rt_mismatch",
+                      "accountEmail":"other@example.com",
+                      "overallStatus":"prepared",
+                      "chargeStatus":"prepared"
+                    }}
+                    """, MediaType.APPLICATION_JSON));
+        server.expect(requestTo(base + "cancel")).andExpect(method(HttpMethod.POST))
+                .andExpect(content().json("{\"taskId\":\"rt_mismatch\"}"))
+                .andRespond(withSuccess("""
+                    {"code":"OK","data":{
+                      "taskId":"rt_mismatch",
+                      "overallStatus":"cancelled",
+                      "chargeStatus":"cancelled"
+                    }}
+                    """, MediaType.APPLICATION_JSON));
+
+        BizException ex = assertThrows(BizException.class,
+                () -> client.prepare("PLUS-X", fullSession, "order-idemp-mismatch"));
+        assertEquals(409, ex.getStatus());
+        server.verify();
     }
 
     private void expectVerify(boolean valid, String status, String plan, boolean live) {

@@ -79,13 +79,28 @@ public final class LiuliClient implements ChannelClient {
             }
             return req.exchange((request, response) -> {
                 int status = response.getStatusCode().value();
-                if (status == 403) throw new BizException(403, "liuli 拒绝访问，请检查权限及出口 IP 白名单");
+                JsonNode result = null;
+                try {
+                    result = json.readTree(response.getBody());
+                } catch (Exception ignored) {
+                }
+                if (status == 403) {
+                    String errCode = result == null ? "" : result.path("code").asText("");
+                    if ("IP_DENIED".equals(errCode)) {
+                        String sourceIp = result.path("data").path("sourceIp").asText("").strip();
+                        if (!sourceIp.isBlank()) {
+                            throw new BizException(403, "liuli 拒绝访问，出口 IP " + sourceIp + " 不在白名单");
+                        }
+                    } else if ("SCOPE_DENIED".equals(errCode)) {
+                        throw new BizException(403, "liuli 权限不足，请检查 Key ID 接口权限");
+                    }
+                    throw new BizException(403, "liuli 拒绝访问，请检查权限及出口 IP 白名单");
+                }
                 if (status == 401) throw new BizException(502, "liuli 鉴权失败，请检查密钥和时钟");
                 if (status == 429) throw new BizException(429, "liuli 请求过于频繁");
                 if (status == 400) throw new BizException(422, "liuli 请求未通过，请核对卡密或参数");
                 if (status == 503) throw new BizException(503, "liuli 服务暂不可用");
                 if (status != 200) throw new BizException(502, "liuli 服务暂不可用");
-                var result = json.readTree(response.getBody());
                 if (result == null || !"OK".equals(result.path("code").asText()) || !result.path("data").isObject()) {
                     throw new BizException(502, "liuli 未确认请求");
                 }
@@ -153,7 +168,17 @@ public final class LiuliClient implements ChannelClient {
         payload.put("cardKey", card);
         payload.put("channel", "auto");
         payload.put("session", parsed.rawNode());
-        return parseTask(request(HttpMethod.POST, "prepare", payload, idempotencyKey));
+        ChannelOrder task = parseTask(request(HttpMethod.POST, "prepare", payload, idempotencyKey));
+        if (task.status() == ChannelOrderStatus.RESERVED
+                && task.emailMasked() != null
+                && !task.emailMasked().equalsIgnoreCase(parsed.preview().email())) {
+            try {
+                cancel(task.upstreamId());
+            } catch (RuntimeException ignored) {
+            }
+            throw new BizException(409, "liuli 准备任务的账号邮箱与 Session 不一致，已中止充值");
+        }
+        return task;
     }
 
     public ChannelOrder confirm(String taskId) {
@@ -268,8 +293,10 @@ public final class LiuliClient implements ChannelClient {
         if ("manual_pending".equals(overall)) {
             return ChannelOrderStatus.MANUAL_REVIEW;
         }
-        if ("failed".equals(overall) || "cancelled".equals(overall)
-                || "failed".equals(charge) || "ineligible".equals(charge) || "cancelled".equals(charge)) {
+        if ("cancelled".equals(overall) || "cancelled".equals(charge)) {
+            return ChannelOrderStatus.FAILED;
+        }
+        if ("failed".equals(overall) && ("failed".equals(charge) || "ineligible".equals(charge))) {
             return ChannelOrderStatus.FAILED;
         }
         return ChannelOrderStatus.SUBMIT_UNKNOWN;
