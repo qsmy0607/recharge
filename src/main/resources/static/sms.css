@@ -30,3 +30,26 @@ button{border:0;background:#286047;color:#fff;cursor:pointer;width:max-content;p
 .directory-picker li[role="option"]:hover,.directory-picker li[aria-selected="true"]{background:#ebf2e8}
 .top .brand{display:inline-flex;align-items:center;gap:10px}
 .top .brand-icon{display:inline-flex;align-items:center;justify-content:center;height:35px;padding:0 10px;border-radius:9px;background:linear-gradient(135deg,#7b86ff,#4d55df);color:#fff;font-size:16px;font-weight:700;letter-spacing:-.3px;box-shadow:0 8px 18px #6571e64d}
+
+.sms-layout > *{min-width:0}
+.sms-layout #status:empty{display:none}
+.sms-guide{margin-bottom:0}
+.sms-guide h2{margin-bottom:18px}
+.sms-guide-steps{display:grid;gap:16px;margin:0;padding:0;list-style:none}
+.sms-guide-steps li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start}
+.sms-guide-steps li > span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#eaf3eb;color:#286047;font-size:13px;font-weight:700}
+.sms-guide h3{margin:2px 0 3px;color:#20342c;font-size:14px;line-height:1.5}
+.sms-guide p{margin:0;color:#4d6258;font-size:14px}
+.sms-guide-faq{margin-top:18px;padding-top:14px;border-top:1px solid #e1e9df;font-size:14px}
+.sms-guide-faq summary{width:fit-content;color:#286047;font-weight:600;cursor:pointer}
+.sms-guide-faq p{margin-top:8px}
+@media(min-width:800px){
+  .sms-layout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);column-gap:24px;align-items:start}
+  .sms-entry{grid-area:1 / 1}
+  .sms-guide{grid-area:1 / 2}
+  .sms-layout .order-panel{grid-area:2 / 1 / auto / -1;margin-top:14px}
+}
+@media(max-width:460px){
+  .top{flex-wrap:wrap;gap:10px}
+  .top nav a{padding-inline:10px;font-size:14px}
+}

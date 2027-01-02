@@ -1,7 +1,8 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<title>Codex 手机号接码 · 自助充值</title><link rel="stylesheet" href="/sms.css?v=chatgpt-brand"><script src="/sms.js?v=codex-phone-recharge" defer></script></head>
+<title>Codex 手机号接码 · 自助充值</title><link rel="stylesheet" href="/sms.css?v=sms-guide"><script src="/sms.js?v=codex-phone-recharge" defer></script></head>
 <body><header class="top"><a class="brand" href="/"><span class="brand-icon">ChatGPT</span><span>自助充值</span></a><nav><a href="/">兑换</a><a aria-current="page" href="/sms">Codex 手机号接码</a></nav></header>
-<main>
+<main class="sms-layout">
+<div class="sms-entry">
 <section id="eligibility" class="panel eligibility"><h1>Codex 手机号接码</h1><p>本站充值成功赠送 1 次接码。同一号码不保证能再次接码。</p>
 <form id="verify"><label>邮箱<input id="email" type="email" autocomplete="email" required maxlength="254"></label><button>验证接码资格</button></form></section>
 <section id="occupiedPanel" class="panel eligibility" hidden>
@@ -18,6 +19,8 @@
 <button id="retryCatalog" type="button" hidden>重新加载目录</button>
 <div class="offer-row"><div><strong id="serviceName"></strong><span id="stock"></span></div><button id="buy" disabled>确认接码</button></div>
 <p id="offer"></p><button id="quote" type="button">查询报价</button></section>
+<p id="status" role="status"></p>
+</div>
 <section id="orderPanel" class="panel order-panel" hidden><h2>接码订单</h2><div class="table-wrap"><table>
 <thead><tr><th>日期</th><th>国家</th><th>服务</th><th>号码</th><th>OTP 代码</th><th>价格</th><th>状态</th></tr></thead>
 <tbody><tr><td id="created">—</td><td id="orderCountry">—</td><td id="orderService">—</td>
@@ -28,4 +31,17 @@
 <p id="cancelCountdown" class="detail" hidden></p>
 <div class="order-actions"><button id="refresh" type="button">刷新状态</button><button id="finish" type="button" disabled>完成</button><button id="cancel" type="button">取消</button><button id="reactivate" type="button" hidden>原号二次接码</button></div><form id="reactivationForm" hidden><label>可用时长与上游报价<select id="reactivationOption" required></select></label><button type="submit">确认原号接码</button></form>
 </section>
-<p id="status" role="status"></p></main></body></html>
+<aside class="panel sms-guide" aria-labelledby="sms-guide-title">
+  <h2 id="sms-guide-title">接码使用教程</h2>
+  <ol class="sms-guide-steps" role="list">
+    <li><span aria-hidden="true">1</span><div><h3>验证接码资格</h3><p>填写在本站充值时使用的邮箱，点击「验证接码资格」。</p></div></li>
+    <li><span aria-hidden="true">2</span><div><h3>获取手机号</h3><p>验证通过后，按页面提示选择服务和国家或地区，点击「确认接码」，再复制订单中的号码。</p></div></li>
+    <li><span aria-hidden="true">3</span><div><h3>在 Codex 发送验证码</h3><p>在 Codex 填入号码并发送验证码。国家和地址可以保留默认设置，也可以选择其他国家。建议优先选择常见的国家或地区，较少见的选项可能收不到验证码。</p></div></li>
+    <li><span aria-hidden="true">4</span><div><h3>填写验证码</h3><p>回到本站查看接码订单，复制收到的验证码，再填入 Codex 完成验证。</p></div></li>
+  </ol>
+  <details class="sms-guide-faq">
+    <summary>没收到验证码怎么办？</summary>
+    <p>先确认号码填写正确，再回到本站点击「刷新状态」。如仍未收到，请查看订单状态和到期时间。</p>
+  </details>
+</aside>
+</main></body></html>
